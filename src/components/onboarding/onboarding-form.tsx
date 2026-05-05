@@ -71,7 +71,14 @@ export function OnboardingForm({
           <p className="ledger-label text-sm font-semibold">
             Business profile
           </p>
-          <h2 className="mt-2 text-xl font-semibold">Who should content represent?</h2>
+          <h2 className="mt-2 text-xl font-semibold">
+            Create your charter business profile.
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            Solo captains can keep this simple. CatchLedger will set up the
+            business record, captain profile, and first vessel behind the
+            scenes.
+          </p>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="Captain name">

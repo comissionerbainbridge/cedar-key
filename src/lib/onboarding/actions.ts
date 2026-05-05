@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { upsertProfile } from "@/lib/services/profile-service";
 import { createVessel, updateOwnVessel } from "@/lib/services/vessel-service";
+import {
+  assignVesselToBusiness,
+  ensureSoloBusinessForUser,
+} from "@/lib/services/business-service";
 
 export type OnboardingState = {
   error?: string;
@@ -93,13 +97,16 @@ export async function completeOnboarding(
       return { error: "Add your first vessel name." };
     }
 
+    const phone = nullableText(formData, "phone");
+    const websiteUrl = nullableUrl(formData, "website_url");
+
     await upsertProfile(supabase, {
       id: user.id,
       captain_name: captainName,
       business_name: businessName,
       home_port: nullableText(formData, "home_port"),
-      phone: nullableText(formData, "phone"),
-      website_url: nullableUrl(formData, "website_url"),
+      phone,
+      website_url: websiteUrl,
       booking_url: nullableUrl(formData, "booking_url"),
       preferred_tone: choiceWithOther(
         formData,
@@ -114,6 +121,14 @@ export async function completeOnboarding(
       onboarding_completed_at: new Date().toISOString(),
     });
 
+    const businessContext = await ensureSoloBusinessForUser(supabase, {
+      businessName,
+      captainName,
+      phone,
+      userId: user.id,
+      websiteUrl,
+    });
+
     const vesselPayload = {
       name: vesselName,
       vessel_type: nullableText(formData, "vessel_type"),
@@ -123,13 +138,21 @@ export async function completeOnboarding(
       is_active: true,
     };
 
-    if (vesselId) {
-      await updateOwnVessel(supabase, user.id, vesselId, vesselPayload);
-    } else {
-      await createVessel(supabase, {
-        ...vesselPayload,
-        user_id: user.id,
+    const vessel = vesselId
+      ? await updateOwnVessel(supabase, user.id, vesselId, vesselPayload)
+      : await createVessel(supabase, {
+          ...vesselPayload,
+          user_id: user.id,
+        });
+
+    if (vessel?.id) {
+      await assignVesselToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        userId: user.id,
+        vesselId: vessel.id,
       });
+    } else {
+      throw new Error("Unable to connect your vessel to your business profile.");
     }
 
     revalidatePath("/", "layout");

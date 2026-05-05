@@ -78,6 +78,28 @@ function dynamicClient(supabase: unknown) {
   return supabase as DynamicSupabaseClient;
 }
 
+function errorMessage(error: unknown) {
+  if (error && typeof error === "object" && "message" in error) {
+    return String(error.message);
+  }
+
+  return "";
+}
+
+function isBusinessBridgeUnavailable(error: unknown) {
+  const message = errorMessage(error).toLowerCase();
+
+  return (
+    message.includes("businesses") ||
+    message.includes("business_members") ||
+    message.includes("captain_profiles") ||
+    message.includes("business_captains") ||
+    message.includes("business_id") ||
+    message.includes("does not exist") ||
+    message.includes("schema cache")
+  );
+}
+
 function first<T>(value: T | T[]) {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -99,6 +121,10 @@ async function getCaptainProfile(supabase: unknown, userId: string) {
     .maybeSingle();
 
   if (error) {
+    if (isBusinessBridgeUnavailable(error)) {
+      return null;
+    }
+
     throw error;
   }
 
@@ -121,6 +147,10 @@ export async function getActiveBusinessContext(
     .maybeSingle();
 
   if (error) {
+    if (isBusinessBridgeUnavailable(error)) {
+      return null;
+    }
+
     throw error;
   }
 
@@ -166,13 +196,13 @@ export async function ensureSoloBusinessForUser(
     userId: string;
     websiteUrl: string | null;
   },
-) {
+): Promise<BusinessContext | null> {
   const name = businessName || captainName || "CatchLedger Charter";
   const displayName = captainName || businessName || "Captain";
   const existing = await getActiveBusinessContext(supabase, userId);
 
   if (existing) {
-    await dynamicClient(supabase)
+    const { error: updateError } = await dynamicClient(supabase)
       .from("businesses")
       .update({
         name,
@@ -183,7 +213,15 @@ export async function ensureSoloBusinessForUser(
       .select("id")
       .single();
 
-    await dynamicClient(supabase)
+    if (updateError) {
+      if (isBusinessBridgeUnavailable(updateError)) {
+        return null;
+      }
+
+      throw updateError;
+    }
+
+    const { error: captainUpdateError } = await dynamicClient(supabase)
       .from("captain_profiles")
       .upsert(
         {
@@ -194,6 +232,14 @@ export async function ensureSoloBusinessForUser(
       )
       .select("id")
       .single();
+
+    if (captainUpdateError) {
+      if (isBusinessBridgeUnavailable(captainUpdateError)) {
+        return null;
+      }
+
+      throw captainUpdateError;
+    }
 
     return {
       ...existing,
@@ -220,6 +266,10 @@ export async function ensureSoloBusinessForUser(
     .single();
 
   if (businessError) {
+    if (isBusinessBridgeUnavailable(businessError)) {
+      return null;
+    }
+
     throw businessError;
   }
 
@@ -238,6 +288,10 @@ export async function ensureSoloBusinessForUser(
     .single();
 
   if (memberError) {
+    if (isBusinessBridgeUnavailable(memberError)) {
+      return null;
+    }
+
     throw memberError;
   }
 
@@ -256,6 +310,10 @@ export async function ensureSoloBusinessForUser(
     .single();
 
   if (captainError) {
+    if (isBusinessBridgeUnavailable(captainError)) {
+      return null;
+    }
+
     throw captainError;
   }
 
@@ -275,6 +333,10 @@ export async function ensureSoloBusinessForUser(
     .single();
 
   if (linkError) {
+    if (isBusinessBridgeUnavailable(linkError)) {
+      return null;
+    }
+
     throw linkError;
   }
 
@@ -306,6 +368,71 @@ export async function assignVesselToBusiness(
     .single();
 
   if (error) {
+    if (isBusinessBridgeUnavailable(error)) {
+      return;
+    }
+
+    throw error;
+  }
+}
+
+export async function assignOwnedRecordToBusiness(
+  supabase: unknown,
+  {
+    businessId,
+    recordId,
+    table,
+    userId,
+  }: {
+    businessId: string;
+    recordId: string;
+    table: string;
+    userId: string;
+  },
+) {
+  const { error } = await dynamicClient(supabase)
+    .from(table)
+    .update({ business_id: businessId })
+    .eq("id", recordId)
+    .eq("user_id", userId)
+    .select("id")
+    .single();
+
+  if (error) {
+    if (isBusinessBridgeUnavailable(error)) {
+      return;
+    }
+
+    throw error;
+  }
+}
+
+export async function assignTripOwnedRecordsToBusiness(
+  supabase: unknown,
+  {
+    businessId,
+    table,
+    tripId,
+    userId,
+  }: {
+    businessId: string;
+    table: string;
+    tripId: string;
+    userId: string;
+  },
+) {
+  const { error } = await (dynamicClient(supabase)
+    .from(table)
+    .update({ business_id: businessId })
+    .eq("trip_id", tripId)
+    .eq("user_id", userId)
+    .select("id") as unknown as Promise<{ error: Error | null }>);
+
+  if (error) {
+    if (isBusinessBridgeUnavailable(error)) {
+      return;
+    }
+
     throw error;
   }
 }

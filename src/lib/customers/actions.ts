@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
 import { createCustomer, updateCustomer } from "@/lib/services/customer-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,14 +49,24 @@ export async function createCustomerAction(
     }
 
     const { supabase, userId } = await getAuthedContext();
+    const businessContext = await getActiveBusinessContext(supabase, userId);
 
-    await createCustomer(supabase, {
+    const customer = await createCustomer(supabase, {
       display_name: displayName,
       email: nullableText(formData, "email"),
       notes: nullableText(formData, "notes"),
       phone: nullableText(formData, "phone"),
       user_id: userId,
     });
+
+    if (businessContext) {
+      await assignOwnedRecordToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        recordId: customer.id,
+        table: "customers",
+        userId,
+      });
+    }
 
     revalidatePath("/customers");
     revalidatePath("/dashboard");

@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
 
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type TaskInsert = Database["public"]["Tables"]["tasks"]["Insert"];
@@ -136,7 +140,7 @@ export async function createPostTripTaskIfMissing({
     return null;
   }
 
-  return createTask(supabase, {
+  const task = await createTask(supabase, {
     due_at: dueAt,
     notes: "Generated content is ready. Review and post the best proof while the trip is fresh.",
     status: "open",
@@ -145,4 +149,17 @@ export async function createPostTripTaskIfMissing({
     trip_id: tripId,
     user_id: userId,
   });
+
+  const businessContext = await getActiveBusinessContext(supabase, userId);
+
+  if (businessContext && task?.id) {
+    await assignOwnedRecordToBusiness(supabase, {
+      businessId: businessContext.business.id,
+      recordId: task.id,
+      table: "tasks",
+      userId,
+    });
+  }
+
+  return task;
 }

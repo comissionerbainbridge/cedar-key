@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
 
 type Client = SupabaseClient<Database>;
 type QueryChain = {
@@ -307,6 +311,17 @@ export async function publishGeneratedContent({
 
   if (error) {
     throw new Error(error.message);
+  }
+
+  const businessContext = await getActiveBusinessContext(supabase, userId);
+
+  if (businessContext && data?.id) {
+    await assignOwnedRecordToBusiness(supabase, {
+      businessId: businessContext.business.id,
+      recordId: data.id,
+      table: "published_posts",
+      userId,
+    });
   }
 
   return data as PublishedPost;

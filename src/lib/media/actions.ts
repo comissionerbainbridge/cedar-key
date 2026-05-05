@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
+import {
   buildTripMediaPath,
   createMediaAsset,
   deleteMediaAsset,
@@ -57,6 +61,7 @@ export async function uploadTripMediaAction(
     }
 
     const { supabase, userId } = await requireUser();
+    const businessContext = await getActiveBusinessContext(supabase, userId);
     const trip = await getTripById(supabase, userId, tripId);
 
     if (!trip) {
@@ -87,6 +92,15 @@ export async function uploadTripMediaAction(
         content_type: file.type || null,
         size_bytes: file.size,
       });
+
+      if (businessContext) {
+        await assignOwnedRecordToBusiness(supabase, {
+          businessId: businessContext.business.id,
+          recordId: mediaAsset.id,
+          table: "media_assets",
+          userId,
+        });
+      }
 
       if (mediaType === "image") {
         await createPhotoMetadataStub(supabase, {

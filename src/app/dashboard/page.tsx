@@ -6,6 +6,7 @@ import {
   getProfile,
   getProfileDisplayName,
 } from "@/lib/services/profile-service";
+import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { getOpenTasks } from "@/lib/services/task-service";
 import { getRecentTrips } from "@/lib/services/trip-service";
 import { getActiveVessels } from "@/lib/services/vessel-service";
@@ -53,9 +54,18 @@ export default async function DashboardPage() {
     return null;
   }
 
-  const [profile, vessels, recentTrips, openTasks, recentProof, stats] =
+  const [
+    profile,
+    businessContext,
+    vessels,
+    recentTrips,
+    openTasks,
+    recentProof,
+    stats,
+  ] =
     await Promise.all([
     getProfile(supabase, user.id),
+    getActiveBusinessContext(supabase, user.id),
     getActiveVessels(supabase, user.id),
     getRecentTrips(supabase, user.id, 4),
     getOpenTasks(supabase, user.id, 4),
@@ -63,7 +73,7 @@ export default async function DashboardPage() {
     getDashboardStats(supabase, user.id),
   ]);
 
-  const displayName = getProfileDisplayName(profile, user);
+  const displayName = businessContext?.business.name ?? getProfileDisplayName(profile, user);
   const firstVessel = vessels[0];
 
   return (
@@ -77,6 +87,12 @@ export default async function DashboardPage() {
           Start with the next trip, then turn the record into content, customer
           memory, and reusable ledger proof while it is still fresh.
         </p>
+        {businessContext && (
+          <p className="mt-3 text-sm font-medium text-cyan-800">
+            Operating as {businessContext.member.role.replaceAll("_", " ")} for{" "}
+            {businessContext.business.name}.
+          </p>
+        )}
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Link
             className="btn-primary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
@@ -164,7 +180,9 @@ export default async function DashboardPage() {
         <div className="ledger-card rounded-lg p-4">
           <h2 className="font-semibold">Business profile</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            {profile?.home_port
+            {businessContext
+              ? `Business workspace: ${businessContext.business.name}`
+              : profile?.home_port
               ? `Home port: ${profile.home_port}`
               : "Home port can be added from profile setup."}
           </p>

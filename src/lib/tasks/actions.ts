@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
+import {
   completeTask,
   createTask,
   snoozeTask,
@@ -72,7 +76,8 @@ export async function createTaskAction(
     }
 
     const { supabase, userId } = await requireUser();
-    await createTask(supabase, {
+    const businessContext = await getActiveBusinessContext(supabase, userId);
+    const task = await createTask(supabase, {
       customer_id: null,
       due_at: nullableDateTime(formData, "due_at"),
       notes: nullableText(formData, "notes"),
@@ -82,6 +87,15 @@ export async function createTaskAction(
       trip_id: nullableText(formData, "trip_id"),
       user_id: userId,
     });
+
+    if (businessContext) {
+      await assignOwnedRecordToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        recordId: task.id,
+        table: "tasks",
+        userId,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/reminders");

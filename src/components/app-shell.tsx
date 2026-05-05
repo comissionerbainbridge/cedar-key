@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/lib/auth/actions";
+import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { isOnboardingComplete } from "@/lib/services/onboarding-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,16 +32,25 @@ export async function AppShell({
     redirect("/onboarding");
   }
 
+  const businessContext = await getActiveBusinessContext(supabase, user.id);
+
   return (
     <div className="app-background text-slate-950">
       <header className="app-content sticky top-0 z-20 border-b border-[#f0b429]/60 bg-[#071827]/95 text-[#f8f3e8] shadow-[0_14px_32px_rgba(7,24,39,0.32)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link
-            className="brand-wordmark text-2xl font-bold text-[#f0b429]"
-            href="/dashboard"
-          >
-            CatchLedger
-          </Link>
+          <div>
+            <Link
+              className="brand-wordmark text-2xl font-bold text-[#f0b429]"
+              href="/dashboard"
+            >
+              CatchLedger
+            </Link>
+            {businessContext && (
+              <p className="hidden text-xs font-semibold uppercase tracking-[0.08em] text-[#f8f3e8]/70 sm:block">
+                {businessContext.business.name}
+              </p>
+            )}
+          </div>
           <nav className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.08em] text-[#f8f3e8]">
             <Link className="transition hover:text-[#f0b429]" href="/dashboard">
               Dashboard

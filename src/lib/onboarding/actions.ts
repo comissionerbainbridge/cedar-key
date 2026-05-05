@@ -145,13 +145,13 @@ export async function completeOnboarding(
           user_id: user.id,
         });
 
-    if (vessel?.id) {
+    if (businessContext && vessel?.id) {
       await assignVesselToBusiness(supabase, {
         businessId: businessContext.business.id,
         userId: user.id,
         vesselId: vessel.id,
       });
-    } else {
+    } else if (!vessel?.id) {
       throw new Error("Unable to connect your vessel to your business profile.");
     }
 

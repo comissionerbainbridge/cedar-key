@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  assignTripOwnedRecordsToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
+import {
   createCatchEntries,
   deleteCatchEntry,
 } from "@/lib/services/catch-entry-service";
@@ -88,6 +92,7 @@ export async function createCatchEntriesAction(
     }
 
     const { supabase, userId } = await getAuthedContext();
+    const businessContext = await getActiveBusinessContext(supabase, userId);
     const trip = await getTripById(supabase, userId, tripId);
 
     if (!trip) {
@@ -147,6 +152,15 @@ export async function createCatchEntriesAction(
     }
 
     await createCatchEntries(supabase, entries);
+
+    if (businessContext) {
+      await assignTripOwnedRecordsToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        table: "catch_entries",
+        tripId,
+        userId,
+      });
+    }
 
     revalidatePath(`/trips/${tripId}`);
     revalidatePath(`/trips/${tripId}/catch`);

@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Json, Database } from "../../../supabase/database.types";
 import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
+import {
   createGeneratedContent,
   type ContentPlatform,
   type ContentType,
@@ -429,6 +433,7 @@ export async function generateTripContent({
   userId: string;
 }) {
   const spec = GENERATION_SPECS[kind];
+  const businessContext = await getActiveBusinessContext(supabase, userId);
   const context = await buildGenerationContext(supabase, userId, tripId);
   const provider = process.env.AI_PROVIDER || "mock";
   const body = mockGenerate(kind, context);
@@ -452,6 +457,15 @@ export async function generateTripContent({
       context,
     } satisfies Json,
   });
+
+  if (businessContext) {
+    await assignOwnedRecordToBusiness(supabase, {
+      businessId: businessContext.business.id,
+      recordId: content.id,
+      table: "generated_content",
+      userId,
+    });
+  }
 
   const { error } = await supabase
     .from("trips")

@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  assignOwnedRecordToBusiness,
+  getActiveBusinessContext,
+} from "@/lib/services/business-service";
 import { createCustomer } from "@/lib/services/customer-service";
 import { getProfile } from "@/lib/services/profile-service";
 import { createTrip, updateTrip } from "@/lib/services/trip-service";
@@ -59,6 +63,7 @@ async function resolveCustomerId(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   formData: FormData,
+  businessId?: string,
 ) {
   const existingCustomerId = text(formData, "customer_id");
   const newCustomerName = text(formData, "new_customer_name");
@@ -81,6 +86,15 @@ async function resolveCustomerId(
     email: nullableText(formData, "new_customer_email"),
     phone: nullableText(formData, "new_customer_phone"),
   });
+
+  if (businessId) {
+    await assignOwnedRecordToBusiness(supabase, {
+      businessId,
+      recordId: customer.id,
+      table: "customers",
+      userId,
+    });
+  }
 
   return customer.id;
 }
@@ -135,11 +149,26 @@ export async function createTripAction(
 
   try {
     const { supabase, userId } = await getUserId();
-    const customerId = await resolveCustomerId(supabase, userId, formData);
+    const businessContext = await getActiveBusinessContext(supabase, userId);
+    const customerId = await resolveCustomerId(
+      supabase,
+      userId,
+      formData,
+      businessContext?.business.id,
+    );
     const trip = await createTrip(supabase, {
       ...buildTripFields(customerId, formData),
       user_id: userId,
     });
+
+    if (businessContext) {
+      await assignOwnedRecordToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        recordId: trip.id,
+        table: "trips",
+        userId,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/trips");
@@ -167,7 +196,13 @@ export async function startLiveTripAction(
       return { error: "Select a vessel before starting the trip." };
     }
 
-    const customerId = await resolveCustomerId(supabase, userId, formData);
+    const businessContext = await getActiveBusinessContext(supabase, userId);
+    const customerId = await resolveCustomerId(
+      supabase,
+      userId,
+      formData,
+      businessContext?.business.id,
+    );
     const profile = await getProfile(supabase, userId);
     const startedDate = text(formData, "started_date");
     const startedTime = text(formData, "started_time");
@@ -181,6 +216,15 @@ export async function startLiveTripAction(
       trip_type: "Active trip",
       internal_notes: "Started from live boat capture mode.",
     });
+
+    if (businessContext) {
+      await assignOwnedRecordToBusiness(supabase, {
+        businessId: businessContext.business.id,
+        recordId: trip.id,
+        table: "trips",
+        userId,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/trips");
@@ -228,7 +272,13 @@ export async function updateTripAction(
     }
 
     const { supabase, userId } = await getUserId();
-    const customerId = await resolveCustomerId(supabase, userId, formData);
+    const businessContext = await getActiveBusinessContext(supabase, userId);
+    const customerId = await resolveCustomerId(
+      supabase,
+      userId,
+      formData,
+      businessContext?.business.id,
+    );
     await updateTrip(
       supabase,
       userId,

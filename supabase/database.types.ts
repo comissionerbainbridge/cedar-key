@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      captain_follows: {
+        Row: {
+          captain_user_id: string
+          created_at: string
+          follower_user_id: string
+          id: string
+        }
+        Insert: {
+          captain_user_id: string
+          created_at?: string
+          follower_user_id: string
+          id?: string
+        }
+        Update: {
+          captain_user_id?: string
+          created_at?: string
+          follower_user_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
       captain_logs: {
         Row: {
           ai_summary: string | null
@@ -752,6 +773,76 @@ export type Database = {
           },
         ]
       }
+      published_posts: {
+        Row: {
+          body: string
+          content_type: Database["public"]["Enums"]["content_type"]
+          created_at: string
+          generated_content_id: string
+          id: string
+          media_asset_id: string | null
+          platform: Database["public"]["Enums"]["content_platform"]
+          published_at: string
+          status: Database["public"]["Enums"]["published_post_status"]
+          title: string | null
+          trip_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          content_type: Database["public"]["Enums"]["content_type"]
+          created_at?: string
+          generated_content_id: string
+          id?: string
+          media_asset_id?: string | null
+          platform?: Database["public"]["Enums"]["content_platform"]
+          published_at?: string
+          status?: Database["public"]["Enums"]["published_post_status"]
+          title?: string | null
+          trip_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          content_type?: Database["public"]["Enums"]["content_type"]
+          created_at?: string
+          generated_content_id?: string
+          id?: string
+          media_asset_id?: string | null
+          platform?: Database["public"]["Enums"]["content_platform"]
+          published_at?: string
+          status?: Database["public"]["Enums"]["published_post_status"]
+          title?: string | null
+          trip_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "published_posts_generated_content_id_fkey"
+            columns: ["generated_content_id"]
+            isOneToOne: false
+            referencedRelation: "generated_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "published_posts_media_asset_id_fkey"
+            columns: ["media_asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "published_posts_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       regional_insights: {
         Row: {
           confidence_level:
@@ -1202,6 +1293,21 @@ export type Database = {
           trophy_weight: number
         }[]
       }
+      get_public_captain_directory: {
+        Args: never
+        Returns: {
+          booking_url: string
+          business_name: string
+          captain_name: string
+          home_port: string
+          id: string
+          profile_highlight: string
+          profile_photo_original_filename: string
+          profile_photo_storage_bucket: string
+          profile_photo_storage_path: string
+          website_url: string
+        }[]
+      }
       get_public_captain_profile: {
         Args: { captain_id: string }
         Returns: {
@@ -1315,6 +1421,7 @@ export type Database = {
         | "promotion"
         | "conditions"
       prompt_response_type: "text" | "voice"
+      published_post_status: "published" | "unpublished"
       regional_insight_type:
         | "species_activity"
         | "tide_pattern"
@@ -1538,6 +1645,7 @@ export const Constants = {
         "conditions",
       ],
       prompt_response_type: ["text", "voice"],
+      published_post_status: ["published", "unpublished"],
       regional_insight_type: [
         "species_activity",
         "tide_pattern",

@@ -67,6 +67,9 @@ export async function AppShell({
             <Link className="transition hover:text-[#f0b429]" href="/customers">
               Customers
             </Link>
+            <Link className="transition hover:text-[#f0b429]" href="/crew">
+              Crew
+            </Link>
             <Link className="transition hover:text-[#f0b429]" href="/calendar">
               Itinerary
             </Link>

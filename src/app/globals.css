@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+:root {
+  --background: #efe2c6;
+  --foreground: #18202a;
+  --brand-navy: #071827;
+  --brand-navy-deep: #0b1f33;
+  --brand-gold: #f0b429;
+  --brand-brass: #c8922e;
+  --brand-brass-dark: #8a641f;
+  --surface-oyster: #f8f3e8;
+  --surface-ivory: #f4ebdd;
+  --surface-sand: #efe2c6;
+  --map-tan: #c7b18a;
+  --map-brown: #6f6048;
+  --text-ink: #1b1b1b;
+  --text-ledger: #18202a;
+  --text-muted: #6f6048;
+  --border-aged: #cdbf9f;
+  --accent-rust: #d97941;
+  --accent-cypress: #486b5a;
+  --accent-olive: #7a8450;
+  --shadow-warm: 0 18px 45px rgba(7, 24, 39, 0.16);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-white: var(--surface-oyster);
+  --color-slate-50: var(--surface-sand);
+  --color-slate-100: #eadfc9;
+  --color-slate-200: var(--border-aged);
+  --color-slate-300: #b9aa8d;
+  --color-slate-500: var(--text-muted);
+  --color-slate-600: #4f4637;
+  --color-slate-700: #302a20;
+  --color-slate-800: var(--brand-navy-deep);
+  --color-slate-900: var(--text-ledger);
+  --color-slate-950: var(--brand-navy);
+  --color-cyan-50: #fff7dd;
+  --color-cyan-100: #f8e7ae;
+  --color-cyan-700: var(--brand-brass-dark);
+  --color-cyan-800: var(--brand-brass-dark);
+  --color-red-600: var(--accent-rust);
+  --color-emerald-700: var(--accent-cypress);
+  --color-green-700: var(--accent-cypress);
+  --font-ledger-serif: var(--font-ledger-serif);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.brand-wordmark {
+  font-family: var(--font-ledger-serif), Georgia, serif;
+}
+
+::selection {
+  background: rgba(240, 180, 41, 0.32);
+}
+
+.app-background {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--surface-sand);
+  background-image:
+    linear-gradient(rgba(7, 24, 39, 0.38), rgba(7, 24, 39, 0.32)),
+    url("/backgrounds/cedar-key-ledger-chart.png");
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+}
+
+.app-background::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 14%, rgba(248, 243, 232, 0.12), transparent 34%),
+    linear-gradient(rgba(7, 24, 39, 0.08), rgba(7, 24, 39, 0.18));
+}
+
+.app-content {
+  position: relative;
+  z-index: 1;
+}
+
+.ledger-card {
+  border: 1px solid rgba(111, 96, 72, 0.38);
+  background:
+    linear-gradient(rgba(248, 243, 232, 0.95), rgba(244, 235, 221, 0.94)),
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.62), transparent 34%);
+  box-shadow: var(--shadow-warm);
+}
+
+.page-hero {
+  border: 1px solid rgba(111, 96, 72, 0.38);
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(rgba(248, 243, 232, 0.92), rgba(244, 235, 221, 0.9)),
+    radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.72), transparent 34%);
+  box-shadow: var(--shadow-warm);
+  padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .page-hero {
+    padding: 1.5rem;
+  }
+}
+
+.ledger-label {
+  color: var(--brand-brass-dark);
+  font-family: var(--font-ledger-serif), Georgia, serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.btn-primary-ledger {
+  border: 1px solid var(--brand-gold);
+  background: var(--brand-navy);
+  color: var(--brand-gold);
+  box-shadow: 0 8px 18px rgba(7, 24, 39, 0.18);
+}
+
+.btn-primary-ledger:hover {
+  background: var(--brand-navy-deep);
+  color: #ffd66a;
+}
+
+.btn-secondary-ledger {
+  border: 1px solid rgba(111, 96, 72, 0.42);
+  background: rgba(248, 243, 232, 0.74);
+  color: var(--text-ledger);
+}
+
+.btn-secondary-ledger:hover {
+  border-color: var(--brand-brass);
+  color: var(--brand-brass-dark);
+}
+
+input,
+textarea,
+select {
+  background-color: rgba(248, 243, 232, 0.92);
+  color: var(--text-ledger);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline-color: var(--brand-gold);
+}

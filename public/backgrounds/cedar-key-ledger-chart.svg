@@ -1,0 +1,56 @@
+<svg width="1800" height="1200" viewBox="0 0 1800 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1800" height="1200" fill="#EFE2C6"/>
+  <rect width="1800" height="1200" fill="#F8F3E8" opacity=".42"/>
+  <g opacity=".2" stroke="#6F6048" stroke-width="1">
+    <path d="M0 160c162 34 272 18 420-28 214-66 351-40 533 40 164 72 302 80 502 8 135-49 225-58 345-28"/>
+    <path d="M-45 312c172 54 312 48 482-16 180-68 318-62 498 18 151 67 319 74 489 15 159-55 251-54 421-6"/>
+    <path d="M-30 485c190-22 328 4 470 78 151 78 292 75 460 9 155-61 296-62 451-7 157 56 292 69 491 28"/>
+    <path d="M-20 680c146 28 300 10 445-49 182-74 308-58 480 23 169 79 307 78 464 8 148-66 302-74 452-32"/>
+    <path d="M0 845c182 38 315 11 462-44 190-71 329-54 492 34 162 87 319 75 482 4 130-57 243-67 364-32"/>
+    <path d="M-35 1010c211-46 342-16 502 54 165 72 305 69 458 6 181-75 321-65 481 7 146 66 260 72 418 20"/>
+  </g>
+  <g opacity=".16" stroke="#8A641F" stroke-width="1">
+    <path d="M1125 105c68 36 104 89 107 158 4 85-48 145-122 183-86 44-194 44-296 35-105-9-209-25-309 14-78 31-129 88-142 164-14 78 19 151 85 207 83 71 201 95 315 101 133 7 266-10 398 7 111 15 226 59 295 151"/>
+    <path d="M1262 0c31 86 9 170-54 235-75 78-190 107-296 121-129 17-265 3-386 58-109 50-178 148-169 264 10 128 114 218 231 260 133 48 283 37 423 32 112-3 228 3 329 54 62 32 115 79 155 138"/>
+    <path d="M1444 47c5 96-48 175-131 226-99 60-222 72-335 79-112 7-230 12-329 70-91 53-147 145-138 251 11 121 105 205 215 249 130 52 277 45 415 42 125-2 254 7 363 73 80 48 139 119 180 201"/>
+  </g>
+  <g opacity=".18" fill="#6F6048">
+    <text x="522" y="214" font-family="Georgia, serif" font-size="28">3</text>
+    <text x="650" y="335" font-family="Georgia, serif" font-size="22">5</text>
+    <text x="812" y="264" font-family="Georgia, serif" font-size="24">2</text>
+    <text x="980" y="398" font-family="Georgia, serif" font-size="26">7</text>
+    <text x="1190" y="315" font-family="Georgia, serif" font-size="22">4</text>
+    <text x="1360" y="520" font-family="Georgia, serif" font-size="28">6</text>
+    <text x="730" y="606" font-family="Georgia, serif" font-size="24">3</text>
+    <text x="1040" y="704" font-family="Georgia, serif" font-size="22">8</text>
+    <text x="1298" y="838" font-family="Georgia, serif" font-size="26">5</text>
+    <text x="560" y="884" font-family="Georgia, serif" font-size="22">4</text>
+    <text x="880" y="1000" font-family="Georgia, serif" font-size="24">9</text>
+  </g>
+  <g opacity=".13" fill="#486B5A">
+    <path d="M1450 0h350v1200h-282c-40-78-74-153-54-244 24-111 120-163 138-275 19-117-72-197-97-304-21-90 12-190-55-377z"/>
+    <path d="M1215 688c44-32 94-31 136-5 46 29 68 80 46 128-25 54-91 72-145 57-52-15-89-56-92-102-3-31 17-59 55-78z"/>
+    <path d="M1095 824c29-21 65-19 88 1 25 21 32 55 12 82-22 30-67 34-97 14-30-19-43-56-3-97z"/>
+  </g>
+  <g opacity=".32" stroke="#8A641F" stroke-width="2">
+    <circle cx="204" cy="560" r="112"/>
+    <circle cx="204" cy="560" r="72"/>
+    <path d="M204 404v312M48 560h312M204 404l34 122 122 34-122 34-34 122-34-122-122-34 122-34 34-122z"/>
+    <text x="191" y="377" fill="#6F6048" font-family="Georgia, serif" font-size="34">N</text>
+  </g>
+  <g opacity=".26" stroke="#18202A" stroke-width="2" fill="none">
+    <path d="M116 920c65-28 132-26 202 8 53 26 106 32 159 18 46-12 85-37 119-74"/>
+    <path d="M116 944c71-8 138 5 201 40 61 35 126 41 194 19"/>
+    <text x="156" y="1028" fill="#18202A" font-family="Georgia, serif" font-size="26" font-style="italic">Sciaenops ocellatus</text>
+    <path d="M1340 156c58-28 122-27 191 6 48 23 95 28 142 17 39-10 73-30 105-61"/>
+    <path d="M1340 178c66-7 128 5 185 36 55 30 113 35 174 15"/>
+    <text x="1368" y="250" fill="#18202A" font-family="Georgia, serif" font-size="24" font-style="italic">Mugil cephalus</text>
+    <path d="M1268 1010c50-21 103-19 159 8 42 20 84 25 126 13 36-10 66-29 91-57"/>
+    <path d="M1268 1030c56-6 109 5 160 31 48 25 96 29 146 11"/>
+    <text x="1264" y="1098" fill="#18202A" font-family="Georgia, serif" font-size="22" font-style="italic">Archosargus probatocephalus</text>
+  </g>
+  <g opacity=".08" stroke="#6F6048" stroke-width="1">
+    <path d="M0 0h1800M0 100h1800M0 200h1800M0 300h1800M0 400h1800M0 500h1800M0 600h1800M0 700h1800M0 800h1800M0 900h1800M0 1000h1800M0 1100h1800"/>
+    <path d="M0 0v1200M100 0v1200M200 0v1200M300 0v1200M400 0v1200M500 0v1200M600 0v1200M700 0v1200M800 0v1200M900 0v1200M1000 0v1200M1100 0v1200M1200 0v1200M1300 0v1200M1400 0v1200M1500 0v1200M1600 0v1200M1700 0v1200"/>
+  </g>
+</svg>

@@ -27,7 +27,7 @@ export default async function PublicBusinessPage({
           <h1 className="mt-2 text-4xl font-semibold">{business.name}</h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
             {business.description ||
-              "A claimed CatchLedger business profile for booking requests, verified catch history, trip content, and customer follow-up."}
+              "A claimed CatchLedger business profile for booking requests, documented catch history, trip content, and customer follow-up."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link

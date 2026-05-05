@@ -71,7 +71,13 @@ export async function AppShell({
               Crew
             </Link>
             <Link className="transition hover:text-[#f0b429]" href="/calendar">
-              Itinerary
+              Bookings
+            </Link>
+            <Link className="transition hover:text-[#f0b429]" href="/regions">
+              Regions
+            </Link>
+            <Link className="transition hover:text-[#f0b429]" href="/species">
+              Species
             </Link>
             <div className="group relative">
               <Link
@@ -80,7 +86,7 @@ export async function AppShell({
               >
                 Tackle Box
               </Link>
-              <div className="invisible absolute left-0 top-full z-20 w-60 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 normal-case tracking-normal text-[#f8f3e8] opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="invisible absolute left-0 top-full z-20 w-60 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 normal-case tracking-normal text-[#f8f3e8] shadow-2xl transition-[visibility,transform] group-hover:visible group-focus-within:visible">
                 <Link
                   className="block rounded px-3 py-2 hover:bg-[#0b1f33] hover:text-[#f0b429]"
                   href="/tackle-box/field-tested"
@@ -94,7 +100,7 @@ export async function AppShell({
                   >
                     Sailor Talk
                   </Link>
-                  <div className="invisible absolute left-full top-0 z-30 ml-2 w-52 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 opacity-0 shadow-xl transition group-hover/sailor:visible group-hover/sailor:opacity-100 group-focus-within/sailor:visible group-focus-within/sailor:opacity-100">
+                  <div className="invisible absolute left-full top-0 z-30 ml-2 w-52 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 shadow-2xl transition-[visibility,transform] group-hover/sailor:visible group-focus-within/sailor:visible">
                     <Link
                       className="block rounded px-3 py-2 hover:bg-[#0b1f33] hover:text-[#f0b429]"
                       href="/tackle-box/sailor-talk/regional-insights"

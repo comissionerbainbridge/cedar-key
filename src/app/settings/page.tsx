@@ -7,7 +7,10 @@ import {
 } from "@/lib/settings/actions";
 import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { getBusinessContentProfile } from "@/lib/services/content-profile-service";
-import { getProfile } from "@/lib/services/profile-service";
+import {
+  getProfile,
+  getProfilePhotoSignedUrl,
+} from "@/lib/services/profile-service";
 import { getActiveVesselsWithPhotoUrls } from "@/lib/services/vessel-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,6 +32,10 @@ export default async function SettingsPage() {
   const contentProfile = businessContext
     ? await getBusinessContentProfile(supabase, businessContext.business.id)
     : null;
+  const profilePhotoSignedUrl = await getProfilePhotoSignedUrl(
+    supabase,
+    profile,
+  );
 
   return (
     <div className="space-y-6">
@@ -47,6 +54,7 @@ export default async function SettingsPage() {
         action={updateBusinessProfileAction}
         contentProfile={contentProfile}
         profile={profile}
+        profilePhotoSignedUrl={profilePhotoSignedUrl}
       />
 
       <section className="space-y-4">

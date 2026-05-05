@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { upsertBusinessContentProfile } from "@/lib/services/content-profile-service";
-import { upsertProfile } from "@/lib/services/profile-service";
+import {
+  buildProfilePhotoPath,
+  PROFILE_PHOTOS_BUCKET,
+  upsertProfile,
+} from "@/lib/services/profile-service";
 import {
   buildVesselPhotoPath,
   createVessel,
@@ -103,10 +107,20 @@ function uploadedImage(formData: FormData, key: string) {
   }
 
   if (!value.type.startsWith("image/")) {
-    throw new Error("Vessel photo must be an image.");
+    throw new Error("Photo upload must be an image.");
   }
 
   return value;
+}
+
+function uploadedProfilePhoto(formData: FormData) {
+  const photo = uploadedImage(formData, "profile_photo");
+
+  if (!photo) {
+    return null;
+  }
+
+  return photo;
 }
 
 async function getAuthedContext() {
@@ -137,6 +151,30 @@ export async function updateBusinessProfileAction(
 
     const { supabase, user } = await getAuthedContext();
     const businessContext = await getActiveBusinessContext(supabase, user.id);
+    const profilePhoto = uploadedProfilePhoto(formData);
+    const profilePhotoPath = profilePhoto
+      ? buildProfilePhotoPath(user.id, profilePhoto.name)
+      : null;
+    const profilePhotoUpdate = profilePhoto
+      ? {
+          profile_photo_original_filename: profilePhoto.name,
+          profile_photo_storage_bucket: PROFILE_PHOTOS_BUCKET,
+          profile_photo_storage_path: profilePhotoPath,
+        }
+      : {};
+
+    if (profilePhoto && profilePhotoPath) {
+      const { error: uploadError } = await supabase.storage
+        .from(PROFILE_PHOTOS_BUCKET)
+        .upload(profilePhotoPath, profilePhoto, {
+          contentType: profilePhoto.type,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw new Error(uploadError.message);
+      }
+    }
 
     await upsertProfile(supabase, {
       id: user.id,
@@ -150,6 +188,7 @@ export async function updateBusinessProfileAction(
       preferred_cta: nullableText(formData, "preferred_cta"),
       credentials: nullableText(formData, "credentials"),
       profile_highlight: nullableText(formData, "profile_highlight"),
+      ...profilePhotoUpdate,
       onboarding_completed_at:
         text(formData, "onboarding_completed_at") || new Date().toISOString(),
     });
@@ -169,6 +208,7 @@ export async function updateBusinessProfileAction(
 
     revalidatePath("/dashboard");
     revalidatePath("/settings");
+    revalidatePath(`/captains/${user.id}`);
 
     return { message: "Business settings saved." };
   } catch (error) {

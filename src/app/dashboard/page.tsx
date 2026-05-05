@@ -44,6 +44,29 @@ function StatCard({
   );
 }
 
+const workspaceLinks = [
+  {
+    body: "Manage trip offerings, weekly windows, and customer booking requests.",
+    href: "/calendar",
+    title: "Booking Calendar",
+  },
+  {
+    body: "Browse the public region pages that organize discovery and directory listings.",
+    href: "/regions",
+    title: "Regions",
+  },
+  {
+    body: "See the species taxonomy behind documented catch history and search.",
+    href: "/species",
+    title: "Species",
+  },
+  {
+    body: "Invite first mates to help collect photos, notes, catches, and voice logs.",
+    href: "/crew",
+    title: "Crew",
+  },
+];
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const {
@@ -133,6 +156,36 @@ export default async function DashboardPage() {
         <StatCard label="Open reminders" value={stats.openTasks} />
         <StatCard label="Customers" value={stats.customerCount} />
         <StatCard label="Catch rows" value={stats.catchEntryCount} />
+      </section>
+
+      <section className="ledger-card rounded-lg p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="ledger-label text-sm font-semibold">
+              New workspace areas
+            </p>
+            <h2 className="mt-2 text-xl font-semibold">
+              Booking, discovery, and crew tools
+            </h2>
+          </div>
+          <Link className="text-sm font-medium text-cyan-800" href={`/captains/${user.id}`}>
+            View public profile
+          </Link>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {workspaceLinks.map((item) => (
+            <Link
+              className="rounded-md border border-slate-200 bg-white/55 p-3 transition hover:border-cyan-700"
+              href={item.href}
+              key={item.href}
+            >
+              <h3 className="font-semibold text-slate-950">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {item.body}
+              </p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="ledger-card rounded-lg p-4">

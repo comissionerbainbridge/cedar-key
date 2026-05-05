@@ -1,55 +1,55 @@
 import Link from "next/link";
 
+const outcomes = [
+  ["Booking", "Requests tied to customers and trip records"],
+  ["Trip", "Photos, notes, catches, crew, and conditions"],
+  ["Proof", "Documented catch history and public posts"],
+  ["Follow-up", "Customer memories, reminders, and repeat trips"],
+];
+
 const features = [
   {
-    title: "Trip records",
-    body: "Save photos, catches, notes, customers, conditions, and vessel context in one working ledger.",
+    title: "On-boat trip ledger",
+    body: "Capture photos, catches, voice notes, customer details, and the story of the day while the proof is still fresh.",
   },
   {
-    title: "Content generation",
-    body: "Turn real trip details into captions, recaps, follow-up drafts, and post ideas that fit the charter.",
+    title: "Documented catch history",
+    body: "Build a public record of species, photos, and trip context without pretending every fish is formally verified.",
   },
   {
-    title: "Customer follow-up",
-    body: "Remember who came aboard, what they caught, and when it is time to invite them back.",
+    title: "Booking requests",
+    body: "Offer simple charter requests that feed customers, trip stubs, and future content instead of becoming generic booking software.",
   },
   {
-    title: "Booking calendar",
-    body: "Keep trip requests and completed charters tied to customers, proof, and future trip records.",
+    title: "Crew contribution",
+    body: "Let first mates help collect photos, catch details, notes, and voice logs under the captain's business account.",
   },
   {
-    title: "Slow-week posts",
-    body: "Reuse old trip proof when the calendar is light, so the business stays visible between charters.",
+    title: "Regional discovery",
+    body: "Organize captains, species, directory listings, and future badges around real fishing regions customers understand.",
   },
   {
-    title: "Tide-aware planning",
-    body: "Prepare for operating windows, weather context, and local patterns without turning into generic booking software.",
+    title: "Content direction",
+    body: "Use the captain's brand voice, boundaries, music style, and call to action so generated drafts sound like the business.",
   },
 ];
 
 const steps = [
   {
     eyebrow: "01",
-    title: "Log the trip",
-    body: "Capture photos, catches, notes, voice logs, customers, and the moments worth remembering.",
+    title: "Record the charter",
+    body: "Start with a booking or live trip, then collect the photos, catches, notes, and customer memory.",
   },
   {
     eyebrow: "02",
-    title: "Generate content",
-    body: "CatchLedger turns trip activity into social posts, recaps, follow-ups, and future content ideas.",
+    title: "Turn it into proof",
+    body: "CatchLedger organizes the trip into documented catches, customer history, public profile activity, and reusable media.",
   },
   {
     eyebrow: "03",
-    title: "Book the next trip",
-    body: "Customer history, regional proof, and repeatable follow-up keep the trip working after the boat is back.",
+    title: "Use it to book again",
+    body: "Generate social posts, follow-up drafts, slow-week content, and reminders that keep the trip working after the boat is back.",
   },
-];
-
-const proofStats = [
-  ["Trip", "Photos, notes, catches"],
-  ["Customer", "Memory and follow-up"],
-  ["Content", "Posts and recaps"],
-  ["Proof", "What books the next one"],
 ];
 
 function CtaButtons() {
@@ -62,7 +62,7 @@ function CtaButtons() {
         Start Free
       </Link>
       <Link
-        className="flex min-h-12 items-center justify-center rounded-md border border-[#c8922e]/80 bg-[#071827]/35 px-5 text-base font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
+        className="flex min-h-12 items-center justify-center rounded-md border border-[#c8922e]/80 bg-[#071827] px-5 text-base font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
         href="#how-it-works"
       >
         See How It Works
@@ -71,18 +71,78 @@ function CtaButtons() {
   );
 }
 
+function MiniLedger() {
+  return (
+    <div className="rounded-lg border border-[#c8922e]/70 bg-[#071827] p-4 shadow-[0_24px_60px_rgba(7,24,39,0.40)]">
+      <div className="rounded-md border border-[#f0b429]/35 bg-[#f8f3e8] p-4 text-[#071827]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#cdbf9f] pb-4">
+          <div>
+            <p className="ledger-label text-xs font-bold">Trip proof packet</p>
+            <h2 className="mt-2 text-2xl font-black">Cedar Key redfish morning</h2>
+          </div>
+          <span className="rounded-full bg-[#486b5a] px-3 py-1 text-xs font-black uppercase tracking-[0.08em] text-white">
+            Posted
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-md bg-[#efe2c6] p-3">
+            <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">
+              Documented catch
+            </p>
+            <p className="mt-1 text-lg font-black">2 redfish, 1 trout</p>
+          </div>
+          <div className="rounded-md bg-[#efe2c6] p-3">
+            <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">
+              Customer memory
+            </p>
+            <p className="mt-1 text-lg font-black">First slot redfish</p>
+          </div>
+          <div className="rounded-md bg-[#efe2c6] p-3">
+            <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">
+              Content draft
+            </p>
+            <p className="mt-1 text-lg font-black">Ready for Facebook</p>
+          </div>
+          <div className="rounded-md bg-[#efe2c6] p-3">
+            <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">
+              Follow-up
+            </p>
+            <p className="mt-1 text-lg font-black">Invite back in 90 days</p>
+          </div>
+        </div>
+        <p className="mt-4 border-t border-[#cdbf9f] pt-4 text-base leading-7 text-[#302a20]">
+          The captain fishes. CatchLedger remembers the brand, the trip, the
+          customer, the photos, and the next useful action.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main className="app-background text-[#f8f3e8]">
-      <header className="app-content border-b border-[#f0b429]/45 bg-[#071827]/92">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+      <header className="app-content border-b border-[#f0b429]/45 bg-[#071827]">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <Link
             className="brand-wordmark text-2xl font-bold text-[#f0b429]"
             href="/"
           >
             CatchLedger
           </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <Link
+              className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
+              href="/regions"
+            >
+              Regions
+            </Link>
+            <Link
+              className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
+              href="/species"
+            >
+              Species
+            </Link>
             <Link
               className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
               href="/sign-in"
@@ -99,50 +159,37 @@ export default function Home() {
         </nav>
       </header>
 
-      <section className="app-content mx-auto grid min-h-[calc(100dvh-4.5rem)] max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-14">
+      <section className="app-content mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1fr_0.92fr] lg:items-center lg:py-16">
         <div className="max-w-3xl">
           <p className="ledger-label text-sm font-bold text-[#f0b429]">
-            Old Florida charter business software
+            Charter business proof system
           </p>
           <h1 className="mt-5 text-5xl font-bold leading-[1.05] text-[#f8f3e8] sm:text-6xl lg:text-7xl">
             Turn every charter into proof that books the next one.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#efe2c6]">
-            CatchLedger helps fishing captains turn trips, photos, notes,
-            catches, and customer history into social posts, follow-ups,
-            booking records, and repeat business.
+            CatchLedger helps fishing captains turn bookings, trips, photos,
+            notes, catches, and customer history into social proof, customer
+            follow-up, public credibility, and repeat business.
           </p>
           <div className="mt-8">
             <CtaButtons />
           </div>
-        </div>
-
-        <div className="rounded-lg border border-[#c8922e]/60 bg-[#071827]/86 p-4 shadow-[0_22px_54px_rgba(7,24,39,0.32)]">
-          <div className="rounded-md border border-[#f0b429]/35 bg-[#f8f3e8] p-4 text-[#071827]">
-            <p className="ledger-label text-xs font-bold">
-              Charter ledger loop
-            </p>
-            <div className="mt-4 grid gap-3">
-              {proofStats.map(([label, value]) => (
-                <div
-                  className="flex items-center justify-between gap-4 rounded-md border border-[#cdbf9f] bg-[#efe2c6]/70 px-4 py-3"
-                  key={label}
-                >
-                  <span className="text-sm font-black uppercase tracking-[0.08em] text-[#8a641f]">
-                    {label}
-                  </span>
-                  <span className="text-right text-base font-bold">
-                    {value}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 border-t border-[#cdbf9f] pt-4 text-base leading-7 text-[#302a20]">
-              Booking to trip, trip to content, content to follow-up,
-              follow-up to the next booking.
-            </p>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {outcomes.map(([label, value]) => (
+              <div
+                className="rounded-md border border-[#c8922e]/55 bg-[#071827] px-4 py-3"
+                key={label}
+              >
+                <p className="text-xs font-black uppercase tracking-[0.12em] text-[#f0b429]">
+                  {label}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[#efe2c6]">{value}</p>
+              </div>
+            ))}
           </div>
         </div>
+        <MiniLedger />
       </section>
 
       <section className="app-content bg-[#f8f3e8] text-[#18202a]">
@@ -155,9 +202,8 @@ export default function Home() {
           </div>
           <p className="text-lg leading-8 text-[#4f4637]">
             Photos sit on phones. Customer names get forgotten. Social posts
-            happen randomly. Repeat customers go cold. The proof that should be
-            bringing in future bookings gets buried in text threads, camera
-            rolls, and half-finished notes.
+            happen randomly. Repeat customers go cold. Catch proof gets buried
+            in text threads, camera rolls, and notes nobody turns into marketing.
           </p>
         </div>
       </section>
@@ -165,9 +211,10 @@ export default function Home() {
       <section className="app-content bg-[#efe2c6] text-[#18202a]">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-3xl">
-            <p className="ledger-label text-sm font-bold">The system</p>
+            <p className="ledger-label text-sm font-bold">The operating loop</p>
             <h2 className="mt-3 text-4xl font-bold leading-tight">
-              CatchLedger turns trip activity into marketing assets.
+              Every charter becomes a content asset, customer record, and future
+              sales opportunity.
             </h2>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -194,11 +241,11 @@ export default function Home() {
           <p className="ledger-label text-sm font-bold text-[#f0b429]">
             How it works
           </p>
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
             {steps.map((step) => (
               <article
-                className="rounded-lg border border-[#c8922e]/55 bg-[#071827]/55 p-5"
-                key={step.title}
+                className="rounded-lg border border-[#c8922e]/55 bg-[#071827] p-5"
+                key={step.eyebrow}
               >
                 <p className="text-sm font-black text-[#f0b429]">
                   {step.eyebrow}
@@ -214,56 +261,43 @@ export default function Home() {
       </section>
 
       <section className="app-content bg-[#f8f3e8] text-[#18202a]">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 lg:grid-cols-2">
-          <article className="rounded-lg border border-[#cdbf9f] bg-[#efe2c6]/80 p-6">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-2">
+          <div>
             <p className="ledger-label text-sm font-bold">Content engine</p>
-            <h2 className="mt-3 text-3xl font-bold leading-tight">
+            <h2 className="mt-3 text-4xl font-bold leading-tight">
               Built for captains who would rather fish than post.
             </h2>
-            <p className="mt-4 text-base leading-7 text-[#4f4637]">
-              CatchLedger uses each captain&apos;s brand direction, marketing
-              tone, default music style, and trip history to help generate
-              content that fits the business instead of sounding generic.
+            <p className="mt-4 text-lg leading-8 text-[#4f4637]">
+              CatchLedger uses each business&apos;s brand direction, marketing
+              tone, default music style, content boundaries, and real trip
+              history to draft posts that sound grounded instead of generic.
             </p>
-          </article>
-          <article className="rounded-lg border border-[#cdbf9f] bg-[#efe2c6]/80 p-6">
+          </div>
+          <div>
             <p className="ledger-label text-sm font-bold">Booking and CRM</p>
-            <h2 className="mt-3 text-3xl font-bold leading-tight">
+            <h2 className="mt-3 text-4xl font-bold leading-tight">
               More than a calendar. Less chaos than a notebook.
             </h2>
-            <p className="mt-4 text-base leading-7 text-[#4f4637]">
-              Booking requests, customer records, repeat-booking opportunities,
-              and completed charter history belong in the same loop as trip
-              proof and follow-up.
+            <p className="mt-4 text-lg leading-8 text-[#4f4637]">
+              Trip requests, customer records, documented catches, and follow-up
+              reminders stay connected so a good day on the water can turn into
+              the next booking.
             </p>
-          </article>
+          </div>
         </div>
       </section>
 
       <section className="app-content bg-[#071827] text-[#f8f3e8]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 lg:flex-row lg:items-end lg:justify-between">
+          <div>
             <p className="ledger-label text-sm font-bold text-[#f0b429]">
-              Your best marketing already happened.
+              Ready when the next trip happens
             </p>
-            <h2 className="mt-3 text-4xl font-bold leading-tight">
+            <h2 className="mt-3 max-w-3xl text-4xl font-bold leading-tight">
               Start building a ledger that sells for you.
             </h2>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              className="flex min-h-12 items-center justify-center rounded-md border border-[#f0b429] bg-[#f0b429] px-5 text-base font-black text-[#071827] transition hover:bg-[#ffd66a]"
-              href="/sign-up"
-            >
-              Create Account
-            </Link>
-            <Link
-              className="flex min-h-12 items-center justify-center rounded-md border border-[#c8922e]/80 px-5 text-base font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
-              href="/sign-in"
-            >
-              Sign In
-            </Link>
-          </div>
+          <CtaButtons />
         </div>
       </section>
     </main>

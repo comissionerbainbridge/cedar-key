@@ -68,13 +68,13 @@ export default async function CalendarPage() {
     <div className="space-y-6">
       <section className="page-hero">
         <p className="ledger-label text-sm font-semibold">
-          Itinerary
+          Booking Calendar
         </p>
         <h1 className="mt-2 text-3xl font-semibold">
-          Planning without becoming a booking engine.
+          Booking requests without becoming a booking platform.
         </h1>
         <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
-          Itinerary now starts with lightweight booking requests, availability
+          Booking Calendar starts with lightweight booking requests, availability
           windows, and completed-trip handoff. It is still intentionally not a
           FareHarbor replacement.
         </p>

@@ -6,6 +6,28 @@ export type ProfileUpsert = Database["public"]["Tables"]["profiles"]["Insert"];
 
 type Client = SupabaseClient<Database>;
 
+export const PROFILE_PHOTOS_BUCKET = "profile-photos";
+
+function sanitizeFilename(filename: string) {
+  const cleaned = filename
+    .replaceAll("\\", "-")
+    .replaceAll("/", "-")
+    .replace(/[^a-zA-Z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 120);
+
+  return cleaned || "profile-photo";
+}
+
+export function buildProfilePhotoPath(userId: string, originalFilename: string) {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+  return `${userId}/${id}-${sanitizeFilename(originalFilename)}`;
+}
+
 export async function getProfile(supabase: Client, userId: string) {
   const { data, error } = await supabase
     .from("profiles")
@@ -18,6 +40,27 @@ export async function getProfile(supabase: Client, userId: string) {
   }
 
   return data;
+}
+
+export async function getProfilePhotoSignedUrl(
+  supabase: Client,
+  profile: Pick<
+    Profile,
+    "profile_photo_storage_bucket" | "profile_photo_storage_path"
+  > | null,
+) {
+  if (
+    !profile?.profile_photo_storage_bucket ||
+    !profile.profile_photo_storage_path
+  ) {
+    return null;
+  }
+
+  const { data, error } = await supabase.storage
+    .from(profile.profile_photo_storage_bucket)
+    .createSignedUrl(profile.profile_photo_storage_path, 60 * 60);
+
+  return error ? null : data.signedUrl;
 }
 
 export async function upsertProfile(supabase: Client, profile: ProfileUpsert) {

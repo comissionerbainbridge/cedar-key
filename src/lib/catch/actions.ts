@@ -3,13 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  assignOwnedRecordToBusiness,
   assignTripOwnedRecordsToBusiness,
   getActiveBusinessContext,
 } from "@/lib/services/business-service";
 import {
+  type CatchEntryInsert,
   createCatchEntries,
   deleteCatchEntry,
 } from "@/lib/services/catch-entry-service";
+import {
+  buildTripMediaPath,
+  createMediaAsset,
+  getMediaType,
+  TRIP_MEDIA_BUCKET,
+} from "@/lib/services/media-service";
+import { createPhotoMetadataStub } from "@/lib/services/photo-metadata-service";
 import { getTripById } from "@/lib/services/trip-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -66,6 +75,12 @@ function parseKeepReleaseStatus(value: FormDataEntryValue | null) {
     | "unknown";
 }
 
+function uploadedCatchPhotos(formData: FormData, rowId: string) {
+  return formData
+    .getAll(`catch_photos_${rowId}`)
+    .filter((value): value is File => value instanceof File && value.size > 0);
+}
+
 async function getAuthedContext() {
   const supabase = await createClient();
   const {
@@ -78,6 +93,74 @@ async function getAuthedContext() {
   }
 
   return { supabase, userId: user.id };
+}
+
+async function uploadCatchPhotos({
+  businessId,
+  files,
+  supabase,
+  tripId,
+  userId,
+}: {
+  businessId: null | string;
+  files: File[];
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  tripId: string;
+  userId: string;
+}) {
+  const mediaAssetIds: string[] = [];
+
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Documented catch photos must be image files.");
+    }
+
+    const mediaType = getMediaType(file.type);
+    const storagePath = buildTripMediaPath(userId, tripId, file.name);
+    const { error: uploadError } = await supabase.storage
+      .from(TRIP_MEDIA_BUCKET)
+      .upload(storagePath, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw new Error(uploadError.message);
+    }
+
+    const mediaAsset = await createMediaAsset(supabase, {
+      content_type: file.type || null,
+      media_type: mediaType,
+      original_filename: file.name,
+      size_bytes: file.size,
+      storage_bucket: TRIP_MEDIA_BUCKET,
+      storage_path: storagePath,
+      trip_id: tripId,
+      user_id: userId,
+    });
+
+    if (businessId) {
+      await assignOwnedRecordToBusiness(supabase, {
+        businessId,
+        recordId: mediaAsset.id,
+        table: "media_assets",
+        userId,
+      });
+    }
+
+    await createPhotoMetadataStub(supabase, {
+      extracted_metadata_status: "not_started",
+      location_privacy_mode: "private_exact",
+      media_asset_id: mediaAsset.id,
+      trip_id: tripId,
+      upload_timestamp: new Date().toISOString(),
+      user_id: userId,
+    });
+
+    mediaAssetIds.push(mediaAsset.id);
+  }
+
+  return mediaAssetIds;
 }
 
 export async function createCatchEntriesAction(
@@ -100,6 +183,9 @@ export async function createCatchEntriesAction(
     }
 
     const speciesValues = formData.getAll("species");
+    const rowIds = formData
+      .getAll("catch_row_id")
+      .map((value) => (typeof value === "string" ? value : ""));
     const customSpeciesValues = formData.getAll("custom_species");
     const quantityValues = formData.getAll("quantity");
     const weightValues = formData.getAll("estimated_weight");
@@ -110,42 +196,53 @@ export async function createCatchEntriesAction(
     const techniqueValues = formData.getAll("gear_or_technique");
     const notesValues = formData.getAll("notes");
 
-    const entries = speciesValues
-      .map((speciesValue, index) => {
-        const selectedSpecies =
-          typeof speciesValue === "string" ? speciesValue.trim() : "";
-        const customSpecies = nullableTextValue(customSpeciesValues[index]);
-        const species =
-          selectedSpecies === "Other" ? customSpecies : selectedSpecies;
+    const entries: CatchEntryInsert[] = [];
 
-        if (!species) {
-          return null;
-        }
+    for (const [index, speciesValue] of speciesValues.entries()) {
+      const selectedSpecies =
+        typeof speciesValue === "string" ? speciesValue.trim() : "";
+      const customSpecies = nullableTextValue(customSpeciesValues[index]);
+      const species =
+        selectedSpecies === "Other" ? customSpecies : selectedSpecies;
 
-        return {
-          bait_used: nullableTextValue(baitValues[index]),
-          estimated_weight: parsePositiveNumber(
-            weightValues[index],
-            "Estimated weight",
-          ),
-          estimated_length_inches: parsePositiveNumber(
-            lengthValues[index],
-            "Estimated length",
-          ),
-          gear_or_technique: nullableTextValue(techniqueValues[index]),
-          gear_used: nullableTextValue(techniqueValues[index]),
-          keep_release_status: parseKeepReleaseStatus(keepReleaseValues[index]),
-          location_privacy_mode: "private_exact" as const,
-          lure_used: nullableTextValue(lureValues[index]),
-          method: nullableTextValue(techniqueValues[index]),
-          notes: nullableTextValue(notesValues[index]),
-          quantity: parsePositiveInteger(quantityValues[index], "Count"),
-          species,
-          trip_id: tripId,
-          user_id: userId,
-        };
-      })
-      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+      if (!species) {
+        continue;
+      }
+
+      const photoIds = rowIds[index]
+        ? await uploadCatchPhotos({
+            businessId: businessContext?.business.id ?? null,
+            files: uploadedCatchPhotos(formData, rowIds[index]),
+            supabase,
+            tripId,
+            userId,
+          })
+        : [];
+
+      entries.push({
+        bait_used: nullableTextValue(baitValues[index]),
+        estimated_weight: parsePositiveNumber(
+          weightValues[index],
+          "Estimated weight",
+        ),
+        estimated_length_inches: parsePositiveNumber(
+          lengthValues[index],
+          "Estimated length",
+        ),
+        gear_or_technique: nullableTextValue(techniqueValues[index]),
+        gear_used: nullableTextValue(techniqueValues[index]),
+        keep_release_status: parseKeepReleaseStatus(keepReleaseValues[index]),
+        location_privacy_mode: "private_exact" as const,
+        lure_used: nullableTextValue(lureValues[index]),
+        method: nullableTextValue(techniqueValues[index]),
+        notes: nullableTextValue(notesValues[index]),
+        photo_ids: photoIds,
+        quantity: parsePositiveInteger(quantityValues[index], "Count"),
+        species,
+        trip_id: tripId,
+        user_id: userId,
+      });
+    }
 
     if (entries.length === 0) {
       return { error: "Add at least one catch entry." };

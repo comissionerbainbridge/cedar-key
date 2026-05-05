@@ -22,15 +22,18 @@ const textareaClass =
 
 function CatchRow({
   index,
+  rowId,
   canRemove,
   onRemove,
 }: {
   canRemove: boolean;
   index: number;
+  rowId: string;
   onRemove: () => void;
 }) {
   return (
     <fieldset className="ledger-card rounded-lg p-4">
+      <input name="catch_row_id" type="hidden" value={rowId} />
       <div className="flex items-center justify-between gap-3">
         <legend className="ledger-label text-sm font-semibold">
           Catch {index + 1}
@@ -159,6 +162,25 @@ function CatchRow({
             placeholder="Slot fish, released, personal best, bite window"
           />
         </label>
+        <label className="block rounded-md border border-dashed border-slate-300 bg-white/45 p-4 sm:col-span-2">
+          <span className="text-sm font-semibold text-slate-700">
+            Documented catch photos
+          </span>
+          <span className="mt-2 block text-sm leading-6 text-slate-600">
+            For official entry consideration, add at least two photos: one of
+            the angler holding the fish and one of the fish against a tape
+            measure, yardstick, or similar measuring device. Additional photos
+            are encouraged.
+          </span>
+          <input
+            accept="image/*"
+            capture="environment"
+            className="mt-3 block w-full text-sm text-slate-700 file:mr-3 file:h-10 file:rounded-md file:border-0 file:bg-slate-950 file:px-4 file:text-sm file:font-semibold file:text-white"
+            multiple
+            name={`catch_photos_${rowId}`}
+            type="file"
+          />
+        </label>
       </div>
     </fieldset>
   );
@@ -177,6 +199,7 @@ export function CatchEntryForm({ action, tripId }: CatchEntryFormProps) {
           canRemove={rows.length > 1}
           index={index}
           key={rowId}
+          rowId={rowId}
           onRemove={() =>
             setRows((currentRows) =>
               currentRows.filter((currentRowId) => currentRowId !== rowId),
@@ -211,6 +234,12 @@ export function CatchEntryForm({ action, tripId }: CatchEntryFormProps) {
         >
           {pending ? "Saving..." : "Save catch"}
         </button>
+        <a
+          className="flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold btn-secondary-ledger"
+          href={`/trips/${tripId}`}
+        >
+          Cancel
+        </a>
       </div>
     </form>
   );

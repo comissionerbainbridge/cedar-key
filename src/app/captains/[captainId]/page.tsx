@@ -180,7 +180,7 @@ export default async function CaptainProfilePage({
                 Documented catches
               </p>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Verified catch achievements appear here once this captain logs
+                Documented catch achievements appear here once this captain logs
                 structured catch data.
               </p>
             </div>
@@ -241,7 +241,7 @@ export default async function CaptainProfilePage({
         <section className="ledger-card rounded-lg p-4">
           <div>
             <p className="ledger-label text-sm font-semibold">
-              Verified Catch History
+              Documented Catch History
             </p>
             <h2 className="mt-2 text-2xl font-semibold">
               Documented species proof.
@@ -254,7 +254,7 @@ export default async function CaptainProfilePage({
           </div>
           {catchStats.length === 0 ? (
             <p className="mt-5 rounded-md bg-slate-50 p-4 text-sm text-slate-600">
-              No verified catches have been documented yet.
+              No documented catches have been added yet.
             </p>
           ) : (
             <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

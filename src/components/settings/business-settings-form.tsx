@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { ContentDirectionFields } from "@/components/content/content-direction-fields";
 import type { SettingsFormState } from "@/lib/settings/actions";
@@ -14,6 +15,7 @@ type BusinessSettingsFormProps = {
   ) => Promise<SettingsFormState>;
   contentProfile: BusinessContentProfile | null;
   profile: Profile | null;
+  profilePhotoSignedUrl: string | null;
 };
 
 const initialState: SettingsFormState = {};
@@ -40,6 +42,7 @@ export function BusinessSettingsForm({
   action,
   contentProfile,
   profile,
+  profilePhotoSignedUrl,
 }: BusinessSettingsFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const initialToneSelect = useMemo(() => {
@@ -57,6 +60,7 @@ export function BusinessSettingsForm({
     <form
       action={formAction}
       className="ledger-card rounded-lg p-4 sm:p-5"
+      encType="multipart/form-data"
     >
       <input
         name="onboarding_completed_at"
@@ -70,6 +74,36 @@ export function BusinessSettingsForm({
         <h2 className="mt-2 text-xl font-semibold">How CatchLedger represents you.</h2>
       </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-md border border-dashed border-slate-300 bg-white/35 p-4 sm:col-span-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            {profilePhotoSignedUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                alt={profile?.captain_name || "Profile photo"}
+                className="h-24 w-24 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                src={profilePhotoSignedUrl}
+              />
+            ) : (
+              <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+                Photo
+              </div>
+            )}
+            <label className="block flex-1">
+              <span className="text-sm font-semibold text-slate-700">
+                Profile photo
+              </span>
+              <input
+                accept="image/*"
+                className="mt-2 block w-full text-sm text-slate-700 file:mr-3 file:h-10 file:rounded-md file:border-0 file:bg-slate-950 file:px-4 file:text-sm file:font-semibold file:text-white"
+                name="profile_photo"
+                type="file"
+              />
+              <span className="mt-2 block text-sm leading-6 text-slate-600">
+                Used on your public captain profile and social-facing posts.
+              </span>
+            </label>
+          </div>
+        </div>
         <Field label="Name">
           <input
             className={inputClass}
@@ -206,13 +240,21 @@ export function BusinessSettingsForm({
           {state.message}
         </p>
       )}
-      <button
-        className="mt-5 h-12 w-full rounded-md px-5 text-base font-semibold btn-primary-ledger disabled:cursor-not-allowed disabled:bg-slate-400 sm:w-auto"
-        disabled={pending}
-        type="submit"
-      >
-        {pending ? "Saving..." : "Save business settings"}
-      </button>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <button
+          className="h-12 w-full rounded-md px-5 text-base font-semibold btn-primary-ledger disabled:cursor-not-allowed disabled:bg-slate-400 sm:w-auto"
+          disabled={pending}
+          type="submit"
+        >
+          {pending ? "Saving..." : "Save business settings"}
+        </button>
+        <Link
+          className="flex h-12 w-full items-center justify-center rounded-md px-5 text-base font-semibold btn-secondary-ledger sm:w-auto"
+          href="/dashboard"
+        >
+          Cancel
+        </Link>
+      </div>
     </form>
   );
 }

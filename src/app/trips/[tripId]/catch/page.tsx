@@ -64,6 +64,11 @@ export default async function CatchPage({ params }: CatchPageProps) {
             {trip.trip_type} on {formatDate(trip.trip_date)} from{" "}
             {trip.launch_location}
           </p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+            Documented catches can include supporting photos. CatchLedger keeps
+            exact locations private by default and avoids claiming physical
+            verification.
+          </p>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white/55 px-4 py-3">
           <p className="text-sm font-medium text-slate-500">Logged total</p>
@@ -80,7 +85,7 @@ export default async function CatchPage({ params }: CatchPageProps) {
               Saved catches
             </p>
             <h2 className="mt-2 text-xl font-semibold">
-              Confirmed trip record.
+              Documented trip record.
             </h2>
           </div>
           <div className="mt-4 divide-y divide-slate-200">
@@ -112,6 +117,11 @@ export default async function CatchPage({ params }: CatchPageProps) {
                       .filter(Boolean)
                       .join(" - ") || "No extra details"}
                   </p>
+                  {entry.photo_ids.length > 0 && (
+                    <p className="mt-2 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold uppercase tracking-[0.08em] text-emerald-700">
+                      Photo-supported ({entry.photo_ids.length})
+                    </p>
+                  )}
                 </div>
                 <form action={deleteCatchEntryAction}>
                   <input name="entry_id" type="hidden" value={entry.id} />

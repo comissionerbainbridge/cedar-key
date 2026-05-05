@@ -27,7 +27,7 @@ export default async function SpeciesDetailPage({
         <section className="ledger-card mt-6 rounded-lg p-4">
           <h2 className="text-2xl font-semibold">Discovery foundation</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            This page is ready for regional captain lookup and verified catch
+            This page is ready for regional captain lookup and documented catch
             history once more businesses are assigned to regions and species.
           </p>
         </section>

@@ -148,12 +148,20 @@ export function BookingManagement({
             <input className={inputClass} name="charter_type" placeholder="inshore" />
           </div>
           <FormMessage state={offeringState} />
-          <button
-            className="btn-primary-ledger mt-4 h-11 rounded-md px-4 text-sm font-semibold disabled:bg-slate-400"
-            disabled={offeringPending}
-          >
-            {offeringPending ? "Saving..." : "Add offering"}
-          </button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              className="btn-primary-ledger h-11 rounded-md px-4 text-sm font-semibold disabled:bg-slate-400"
+              disabled={offeringPending}
+            >
+              {offeringPending ? "Saving..." : "Add offering"}
+            </button>
+            <button
+              className="btn-secondary-ledger h-11 rounded-md px-4 text-sm font-semibold"
+              type="reset"
+            >
+              Cancel
+            </button>
+          </div>
         </form>
 
         <form action={windowAction} className="ledger-card rounded-lg p-4">
@@ -180,12 +188,20 @@ export function BookingManagement({
             </div>
           </div>
           <FormMessage state={windowState} />
-          <button
-            className="btn-primary-ledger mt-4 h-11 rounded-md px-4 text-sm font-semibold disabled:bg-slate-400"
-            disabled={windowPending}
-          >
-            {windowPending ? "Saving..." : "Add window"}
-          </button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              className="btn-primary-ledger h-11 rounded-md px-4 text-sm font-semibold disabled:bg-slate-400"
+              disabled={windowPending}
+            >
+              {windowPending ? "Saving..." : "Add window"}
+            </button>
+            <button
+              className="btn-secondary-ledger h-11 rounded-md px-4 text-sm font-semibold"
+              type="reset"
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       </section>
 

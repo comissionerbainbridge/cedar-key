@@ -32,7 +32,7 @@ export default async function RegionPage({
           <p className="ledger-label text-sm font-semibold">Region</p>
           <h1 className="mt-2 text-4xl font-semibold">{region.name}</h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            Claimed CatchLedger businesses include booking tools, verified catch
+            Claimed CatchLedger businesses include booking tools, documented catch
             history, trip content, and active customer features. Unclaimed
             listings are basic public directory entries.
           </p>

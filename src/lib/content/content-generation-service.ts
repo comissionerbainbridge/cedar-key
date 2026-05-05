@@ -5,6 +5,11 @@ import {
   getActiveBusinessContext,
 } from "@/lib/services/business-service";
 import {
+  createContentAsset,
+  type ContentAssetPlatform,
+  type ContentAssetType,
+} from "@/lib/services/content-asset-service";
+import {
   createGeneratedContent,
   type ContentPlatform,
   type ContentType,
@@ -306,6 +311,30 @@ function buildSystemPrompt() {
   ].join("\n");
 }
 
+function toAssetType(kind: GenerationKind): ContentAssetType {
+  if (kind === "followup_message") {
+    return "followup_message";
+  }
+
+  if (kind === "trip_recap") {
+    return "short_script";
+  }
+
+  return "caption";
+}
+
+function toAssetPlatform(platform: ContentPlatform): ContentAssetPlatform {
+  if (platform === "facebook" || platform === "instagram") {
+    return platform;
+  }
+
+  if (platform === "email" || platform === "sms") {
+    return platform;
+  }
+
+  return "internal";
+}
+
 function buildUserPrompt(kind: GenerationKind, context: GenerationContext) {
   return JSON.stringify(
     {
@@ -483,6 +512,21 @@ export async function generateTripContent({
       recordId: content.id,
       table: "generated_content",
       userId,
+    });
+    await createContentAsset(supabase, {
+      approval_status: "draft",
+      business_id: businessContext.business.id,
+      content_type: toAssetType(kind),
+      generated_body: body,
+      generated_content_id: content.id,
+      generated_title: title,
+      platform_target: toAssetPlatform(spec.platform),
+      selected_music_style: context.business.musicStyle,
+      selected_music_track_id: context.business.defaultMusicTrack,
+      selected_template: kind,
+      source_booking_id: null,
+      source_customer_id: null,
+      source_trip_id: tripId,
     });
   }
 

@@ -1,4 +1,16 @@
 import Link from "next/link";
+import { BookingManagement } from "@/components/bookings/booking-management";
+import {
+  createBookingWindowAction,
+  createTripOfferingAction,
+  updateBookingStatusAction,
+} from "@/lib/bookings/actions";
+import {
+  getBookings,
+  getBookingWindows,
+  getTripOfferings,
+} from "@/lib/services/booking-service";
+import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { getTrips } from "@/lib/services/trip-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +40,19 @@ export default async function CalendarPage() {
     return null;
   }
 
-  const trips = await getTrips(supabase, user.id);
+  const businessContext = await getActiveBusinessContext(supabase, user.id);
+  const [trips, offerings, windows, bookings] = await Promise.all([
+    getTrips(supabase, user.id),
+    businessContext
+      ? getTripOfferings(supabase, businessContext.business.id)
+      : Promise.resolve([]),
+    businessContext
+      ? getBookingWindows(supabase, businessContext.business.id)
+      : Promise.resolve([]),
+    businessContext
+      ? getBookings(supabase, businessContext.business.id)
+      : Promise.resolve([]),
+  ]);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const bookedTrips = trips
@@ -50,10 +74,30 @@ export default async function CalendarPage() {
           Planning without becoming a booking engine.
         </h1>
         <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
-          Itinerary is a planned planning layer for availability, tide windows,
-          and promotions. It is intentionally not a FareHarbor replacement.
+          Itinerary now starts with lightweight booking requests, availability
+          windows, and completed-trip handoff. It is still intentionally not a
+          FareHarbor replacement.
         </p>
+        {businessContext && (
+          <Link
+            className="btn-primary-ledger mt-5 inline-flex h-11 items-center rounded-md px-4 text-sm font-semibold"
+            href={`/book/${businessContext.business.slug}`}
+          >
+            Open public booking page
+          </Link>
+        )}
       </section>
+
+      {businessContext && (
+        <BookingManagement
+          bookings={bookings}
+          createBookingWindowAction={createBookingWindowAction}
+          createTripOfferingAction={createTripOfferingAction}
+          offerings={offerings}
+          updateBookingStatusAction={updateBookingStatusAction}
+          windows={windows}
+        />
+      )}
 
       <section className="ledger-card rounded-lg p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

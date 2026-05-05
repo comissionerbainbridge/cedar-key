@@ -5,6 +5,8 @@ import {
   saveVesselAction,
   updateBusinessProfileAction,
 } from "@/lib/settings/actions";
+import { getActiveBusinessContext } from "@/lib/services/business-service";
+import { getBusinessContentProfile } from "@/lib/services/content-profile-service";
 import { getProfile } from "@/lib/services/profile-service";
 import { getActiveVesselsWithPhotoUrls } from "@/lib/services/vessel-service";
 import { createClient } from "@/lib/supabase/server";
@@ -19,10 +21,14 @@ export default async function SettingsPage() {
     return null;
   }
 
-  const [profile, vessels] = await Promise.all([
+  const [profile, businessContext, vessels] = await Promise.all([
     getProfile(supabase, user.id),
+    getActiveBusinessContext(supabase, user.id),
     getActiveVesselsWithPhotoUrls(supabase, user.id),
   ]);
+  const contentProfile = businessContext
+    ? await getBusinessContentProfile(supabase, businessContext.business.id)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -39,6 +45,7 @@ export default async function SettingsPage() {
 
       <BusinessSettingsForm
         action={updateBusinessProfileAction}
+        contentProfile={contentProfile}
         profile={profile}
       />
 

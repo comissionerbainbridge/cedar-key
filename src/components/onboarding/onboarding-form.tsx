@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ContentDirectionFields } from "@/components/content/content-direction-fields";
 import type { OnboardingState } from "@/lib/onboarding/actions";
 import type { Profile } from "@/lib/services/profile-service";
 import type { Vessel } from "@/lib/services/vessel-service";
@@ -136,6 +137,10 @@ export function OnboardingForm({
             />
           </Field>
         </div>
+      </section>
+
+      <section className="ledger-card rounded-lg p-4 sm:p-5">
+        <ContentDirectionFields contentProfile={null} />
       </section>
 
       <section className="ledger-card rounded-lg p-4 sm:p-5">

@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { ContentDirectionFields } from "@/components/content/content-direction-fields";
 import type { SettingsFormState } from "@/lib/settings/actions";
+import type { BusinessContentProfile } from "@/lib/services/content-profile-service";
 import type { Profile } from "@/lib/services/profile-service";
 import { TONE_OPTIONS } from "@/lib/profile/options";
 
@@ -10,6 +12,7 @@ type BusinessSettingsFormProps = {
     previousState: SettingsFormState,
     formData: FormData,
   ) => Promise<SettingsFormState>;
+  contentProfile: BusinessContentProfile | null;
   profile: Profile | null;
 };
 
@@ -35,6 +38,7 @@ function Field({
 
 export function BusinessSettingsForm({
   action,
+  contentProfile,
   profile,
 }: BusinessSettingsFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -188,6 +192,9 @@ export function BusinessSettingsForm({
             written credential summary above.
           </p>
         </div>
+      </div>
+      <div className="mt-6 border-t border-slate-200 pt-6">
+        <ContentDirectionFields contentProfile={contentProfile} />
       </div>
       {state.error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">

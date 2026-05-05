@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getActiveBusinessContext } from "@/lib/services/business-service";
+import { upsertBusinessContentProfile } from "@/lib/services/content-profile-service";
 import { upsertProfile } from "@/lib/services/profile-service";
 import {
   buildVesselPhotoPath,
@@ -24,6 +26,13 @@ function text(formData: FormData, key: string) {
 function nullableText(formData: FormData, key: string) {
   const value = text(formData, key);
   return value.length ? value : null;
+}
+
+function textList(formData: FormData, key: string) {
+  return formData
+    .getAll(key)
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter(Boolean);
 }
 
 function nullableUrl(formData: FormData, key: string) {
@@ -127,6 +136,7 @@ export async function updateBusinessProfileAction(
     }
 
     const { supabase, user } = await getAuthedContext();
+    const businessContext = await getActiveBusinessContext(supabase, user.id);
 
     await upsertProfile(supabase, {
       id: user.id,
@@ -143,6 +153,19 @@ export async function updateBusinessProfileAction(
       onboarding_completed_at:
         text(formData, "onboarding_completed_at") || new Date().toISOString(),
     });
+
+    if (businessContext) {
+      await upsertBusinessContentProfile(supabase, {
+        brand_personality: textList(formData, "brand_personality"),
+        business_id: businessContext.business.id,
+        content_boundaries: textList(formData, "content_boundaries"),
+        content_goals: textList(formData, "content_goals"),
+        default_call_to_action: nullableText(formData, "default_call_to_action"),
+        default_music_track: nullableText(formData, "default_music_track"),
+        music_style: nullableText(formData, "music_style"),
+        voiceover_tone: nullableText(formData, "voiceover_tone"),
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/settings");

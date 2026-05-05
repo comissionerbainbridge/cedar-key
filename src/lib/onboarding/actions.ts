@@ -9,6 +9,7 @@ import {
   assignVesselToBusiness,
   ensureSoloBusinessForUser,
 } from "@/lib/services/business-service";
+import { upsertBusinessContentProfile } from "@/lib/services/content-profile-service";
 
 export type OnboardingState = {
   error?: string;
@@ -26,6 +27,13 @@ function text(formData: FormData, key: string) {
 function nullableText(formData: FormData, key: string) {
   const value = text(formData, key);
   return value.length ? value : null;
+}
+
+function textList(formData: FormData, key: string) {
+  return formData
+    .getAll(key)
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter(Boolean);
 }
 
 function nullableUrl(formData: FormData, key: string) {
@@ -128,6 +136,21 @@ export async function completeOnboarding(
       userId: user.id,
       websiteUrl,
     });
+
+    if (businessContext) {
+      await upsertBusinessContentProfile(supabase, {
+        brand_personality: textList(formData, "brand_personality"),
+        business_id: businessContext.business.id,
+        content_boundaries: textList(formData, "content_boundaries"),
+        content_goals: textList(formData, "content_goals"),
+        default_call_to_action:
+          nullableText(formData, "default_call_to_action") ||
+          choiceWithOther(formData, "preferred_cta_select", "preferred_cta_other"),
+        default_music_track: nullableText(formData, "default_music_track"),
+        music_style: nullableText(formData, "music_style"),
+        voiceover_tone: nullableText(formData, "voiceover_tone"),
+      });
+    }
 
     const vesselPayload = {
       name: vesselName,

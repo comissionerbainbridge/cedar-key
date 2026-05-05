@@ -9,6 +9,7 @@ import {
   type ContentPlatform,
   type ContentType,
 } from "@/lib/services/generated-content-service";
+import { getBusinessContentProfile } from "@/lib/services/content-profile-service";
 import { getCaptainLogForTrip } from "@/lib/services/captain-log-service";
 import { getCatchEntriesForTrip } from "@/lib/services/catch-entry-service";
 import { getMediaAssetsForTrip } from "@/lib/services/media-service";
@@ -60,8 +61,14 @@ type GenerationContext = {
     businessName: string | null;
     captainName: string | null;
     homePort: string | null;
+    brandPersonality: string[];
+    contentBoundaries: string[];
+    contentGoals: string[];
+    defaultMusicTrack: string | null;
+    musicStyle: string | null;
     preferredCta: string | null;
     preferredTone: string | null;
+    voiceoverTone: string | null;
   };
   customer: {
     displayName: string | null;
@@ -202,17 +209,29 @@ async function buildGenerationContext(
     throw new Error("Trip not found.");
   }
 
+  const businessContext = await getActiveBusinessContext(supabase, userId);
+  const contentProfile = businessContext
+    ? await getBusinessContentProfile(supabase, businessContext.business.id)
+    : null;
   const crew = mediaAssets.find((asset) => asset.is_hero);
   const bestCatch = mediaAssets.find((asset) => asset.is_best_shot);
 
   return {
     business: {
       bookingUrl: profile?.booking_url ?? null,
-      businessName: profile?.business_name ?? null,
+      brandPersonality: contentProfile?.brand_personality ?? [],
+      businessName:
+        businessContext?.business.name ?? profile?.business_name ?? null,
+      contentBoundaries: contentProfile?.content_boundaries ?? [],
+      contentGoals: contentProfile?.content_goals ?? [],
+      defaultMusicTrack: contentProfile?.default_music_track ?? null,
       captainName: profile?.captain_name ?? null,
       homePort: profile?.home_port ?? null,
-      preferredCta: profile?.preferred_cta ?? null,
+      musicStyle: contentProfile?.music_style ?? null,
+      preferredCta:
+        contentProfile?.default_call_to_action ?? profile?.preferred_cta ?? null,
       preferredTone: profile?.preferred_tone ?? null,
+      voiceoverTone: contentProfile?.voiceover_tone ?? null,
     },
     customer: {
       displayName: trip.customers?.display_name ?? null,

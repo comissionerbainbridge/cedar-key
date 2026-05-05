@@ -241,14 +241,15 @@ export default async function CaptainProfilePage({
         <section className="ledger-card rounded-lg p-4">
           <div>
             <p className="ledger-label text-sm font-semibold">
-              Verified catch record
+              Verified Catch History
             </p>
             <h2 className="mt-2 text-2xl font-semibold">
-              Species counts and trophy entries.
+              Documented species proof.
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-              These totals come from structured catch logs. Trophy entries use
-              the largest documented weight, then length, then count.
+              These totals come from structured catch logs. Evidence is shown
+              carefully so a captain&apos;s public profile backs up claims
+              without overpromising.
             </p>
           </div>
           {catchStats.length === 0 ? (
@@ -281,6 +282,12 @@ export default async function CaptainProfilePage({
                     ]
                       .filter(Boolean)
                       .join(" - ") || "No size entered yet"}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                    Evidence:{" "}
+                    {stat.trophyPhotoSignedUrl
+                      ? "Photos + trip logs"
+                      : "Trip logs"}
                   </p>
                   <div className="pointer-events-none absolute left-4 top-full z-20 mt-3 hidden w-72 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl group-hover:block group-focus:block">
                     {stat.trophyPhotoSignedUrl ? (

@@ -35,6 +35,7 @@ export type BusinessContext = {
     name: string;
     slug: string;
     owner_user_id: string;
+    primary_region_id: string | null;
   };
   member: {
     id: string;
@@ -58,6 +59,7 @@ type BusinessMemberRow = {
         name: string;
         slug: string;
         owner_user_id: string;
+        primary_region_id: string | null;
         active: boolean;
       }
     | Array<{
@@ -65,6 +67,7 @@ type BusinessMemberRow = {
         name: string;
         slug: string;
         owner_user_id: string;
+        primary_region_id: string | null;
         active: boolean;
       }>;
 };
@@ -138,7 +141,7 @@ export async function getActiveBusinessContext(
   const { data, error } = await dynamicClient(supabase)
     .from("business_members")
     .select(
-      "id, business_id, role, status, businesses(id, name, slug, owner_user_id, active)",
+      "id, business_id, role, status, businesses(id, name, slug, owner_user_id, primary_region_id, active)",
     )
     .eq("user_id", userId)
     .eq("status", "active")
@@ -171,6 +174,7 @@ export async function getActiveBusinessContext(
       name: business.name,
       slug: business.slug,
       owner_user_id: business.owner_user_id,
+      primary_region_id: business.primary_region_id,
     },
     member: {
       id: member.id,
@@ -262,7 +266,7 @@ export async function ensureSoloBusinessForUser(
       slug: toSlug(name, userId),
       website_url: websiteUrl,
     })
-    .select("id, name, slug, owner_user_id")
+    .select("id, name, slug, owner_user_id, primary_region_id")
     .single();
 
   if (businessError) {

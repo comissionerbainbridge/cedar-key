@@ -71,12 +71,75 @@ export type Database = {
           },
         ]
       }
+      booking_blockoffs: {
+        Row: {
+          active: boolean
+          business_id: string
+          captain_profile_id: string | null
+          created_at: string
+          ends_at: string
+          id: string
+          reason: string | null
+          starts_at: string
+          updated_at: string
+          vessel_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          captain_profile_id?: string | null
+          created_at?: string
+          ends_at: string
+          id?: string
+          reason?: string | null
+          starts_at: string
+          updated_at?: string
+          vessel_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          captain_profile_id?: string | null
+          created_at?: string
+          ends_at?: string
+          id?: string
+          reason?: string | null
+          starts_at?: string
+          updated_at?: string
+          vessel_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_blockoffs_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_blockoffs_captain_profile_id_fkey"
+            columns: ["captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_blockoffs_vessel_id_fkey"
+            columns: ["vessel_id"]
+            isOneToOne: false
+            referencedRelation: "vessels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_windows: {
         Row: {
           active: boolean
           business_id: string
           created_at: string
+          end_time: string | null
           id: string
+          label: string | null
           start_time: string
           trip_offering_id: string
           updated_at: string
@@ -86,7 +149,9 @@ export type Database = {
           active?: boolean
           business_id: string
           created_at?: string
+          end_time?: string | null
           id?: string
+          label?: string | null
           start_time: string
           trip_offering_id: string
           updated_at?: string
@@ -96,7 +161,9 @@ export type Database = {
           active?: boolean
           business_id?: string
           created_at?: string
+          end_time?: string | null
           id?: string
+          label?: string | null
           start_time?: string
           trip_offering_id?: string
           updated_at?: string
@@ -121,6 +188,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          angler_user_id: string | null
           assigned_captain_profile_id: string | null
           assigned_vessel_id: string | null
           business_id: string
@@ -132,14 +200,25 @@ export type Database = {
           customer_notes: string | null
           customer_phone: string | null
           id: string
+          moon_illumination_percent: number | null
+          moon_phase: string | null
+          noaa_station_id: string | null
+          noaa_station_name: string | null
+          operability_summary_json: Json | null
           party_size: number
           scheduled_end: string
           scheduled_start: string
+          start_trip_available_at: string | null
+          started_trip_id: string | null
           status: Database["public"]["Enums"]["booking_status"]
+          sunrise_time: string | null
+          sunset_time: string | null
+          tide_summary_json: Json | null
           trip_offering_id: string
           updated_at: string
         }
         Insert: {
+          angler_user_id?: string | null
           assigned_captain_profile_id?: string | null
           assigned_vessel_id?: string | null
           business_id: string
@@ -151,14 +230,25 @@ export type Database = {
           customer_notes?: string | null
           customer_phone?: string | null
           id?: string
+          moon_illumination_percent?: number | null
+          moon_phase?: string | null
+          noaa_station_id?: string | null
+          noaa_station_name?: string | null
+          operability_summary_json?: Json | null
           party_size: number
           scheduled_end: string
           scheduled_start: string
+          start_trip_available_at?: string | null
+          started_trip_id?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          sunrise_time?: string | null
+          sunset_time?: string | null
+          tide_summary_json?: Json | null
           trip_offering_id: string
           updated_at?: string
         }
         Update: {
+          angler_user_id?: string | null
           assigned_captain_profile_id?: string | null
           assigned_vessel_id?: string | null
           business_id?: string
@@ -170,10 +260,20 @@ export type Database = {
           customer_notes?: string | null
           customer_phone?: string | null
           id?: string
+          moon_illumination_percent?: number | null
+          moon_phase?: string | null
+          noaa_station_id?: string | null
+          noaa_station_name?: string | null
+          operability_summary_json?: Json | null
           party_size?: number
           scheduled_end?: string
           scheduled_start?: string
+          start_trip_available_at?: string | null
+          started_trip_id?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          sunrise_time?: string | null
+          sunset_time?: string | null
+          tide_summary_json?: Json | null
           trip_offering_id?: string
           updated_at?: string
         }
@@ -204,6 +304,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_started_trip_id_fkey"
+            columns: ["started_trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
             referencedColumns: ["id"]
           },
           {
@@ -365,6 +472,54 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_noaa_preferences: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          id: string
+          region_noaa_station_id: string | null
+          station_id: string | null
+          station_name: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          id?: string
+          region_noaa_station_id?: string | null
+          station_id?: string | null
+          station_name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          id?: string
+          region_noaa_station_id?: string | null
+          station_id?: string | null
+          station_name?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_noaa_preferences_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_noaa_preferences_region_noaa_station_id_fkey"
+            columns: ["region_noaa_station_id"]
+            isOneToOne: false
+            referencedRelation: "region_noaa_stations"
             referencedColumns: ["id"]
           },
         ]
@@ -1732,6 +1887,53 @@ export type Database = {
           },
         ]
       }
+      region_noaa_stations: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          is_default: boolean
+          latitude: number | null
+          longitude: number | null
+          region_id: string
+          station_id: string
+          station_name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          region_id: string
+          station_id: string
+          station_name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          region_id?: string
+          station_id?: string
+          station_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "region_noaa_stations_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       region_species: {
         Row: {
           created_at: string
@@ -2201,14 +2403,22 @@ export type Database = {
           id: string
           internal_notes: string | null
           launch_location: string
+          moon_illumination_percent: number | null
+          moon_phase: string | null
+          noaa_station_id: string | null
+          noaa_station_name: string | null
           notable_moments: string | null
+          operability_summary_json: Json | null
           party_size: number | null
           posting_status: Database["public"]["Enums"]["posting_status"]
           region_id: string | null
           return_time: string | null
           success_summary: string | null
+          sunrise_time: string | null
+          sunset_time: string | null
           target_species: string | null
           tide_notes: string | null
+          tide_summary_json: Json | null
           trip_date: string
           trip_type: string
           updated_at: string
@@ -2229,14 +2439,22 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           launch_location: string
+          moon_illumination_percent?: number | null
+          moon_phase?: string | null
+          noaa_station_id?: string | null
+          noaa_station_name?: string | null
           notable_moments?: string | null
+          operability_summary_json?: Json | null
           party_size?: number | null
           posting_status?: Database["public"]["Enums"]["posting_status"]
           region_id?: string | null
           return_time?: string | null
           success_summary?: string | null
+          sunrise_time?: string | null
+          sunset_time?: string | null
           target_species?: string | null
           tide_notes?: string | null
+          tide_summary_json?: Json | null
           trip_date: string
           trip_type: string
           updated_at?: string
@@ -2257,14 +2475,22 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           launch_location?: string
+          moon_illumination_percent?: number | null
+          moon_phase?: string | null
+          noaa_station_id?: string | null
+          noaa_station_name?: string | null
           notable_moments?: string | null
+          operability_summary_json?: Json | null
           party_size?: number | null
           posting_status?: Database["public"]["Enums"]["posting_status"]
           region_id?: string | null
           return_time?: string | null
           success_summary?: string | null
+          sunrise_time?: string | null
+          sunset_time?: string | null
           target_species?: string | null
           tide_notes?: string | null
+          tide_summary_json?: Json | null
           trip_date?: string
           trip_type?: string
           updated_at?: string
@@ -2700,6 +2926,7 @@ export type Database = {
         | "follow_up_customer"
         | "reuse_trip_proof"
         | "request_testimonial"
+        | "launch_prep"
       tide_type: "high" | "low"
       transcript_status: "not_started" | "processing" | "completed" | "failed"
       trip_contributor_role:
@@ -3006,6 +3233,7 @@ export const Constants = {
         "follow_up_customer",
         "reuse_trip_proof",
         "request_testimonial",
+        "launch_prep",
       ],
       tide_type: ["high", "low"],
       transcript_status: ["not_started", "processing", "completed", "failed"],

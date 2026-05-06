@@ -1,18 +1,7 @@
-type DynamicQuery = {
-  eq: (column: string, value: unknown) => DynamicQuery;
-  gte: (column: string, value: unknown) => DynamicQuery;
-  insert: (values: unknown) => DynamicQuery;
-  limit: (count: number) => DynamicQuery;
-  maybeSingle: () => Promise<{ data: unknown; error: { message: string } | null }>;
-  order: (column: string, options?: unknown) => DynamicQuery;
-  select: (columns?: string) => DynamicQuery;
-  single: () => Promise<{ data: unknown; error: { message: string } | null }>;
-  update: (values: unknown) => DynamicQuery;
-};
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "../../../supabase/database.types";
 
-type DynamicSupabaseClient = {
-  from: (table: string) => DynamicQuery;
-};
+type Client = SupabaseClient<Database>;
 
 export type BookingStatus =
   | "requested"
@@ -21,61 +10,67 @@ export type BookingStatus =
   | "completed"
   | "no_show";
 
-export type TripOffering = {
-  id: string;
-  business_id: string;
-  title: string;
-  description: string | null;
-  duration_minutes: number;
-  base_price: number | null;
-  max_guests: number | null;
-  charter_type: string | null;
-  default_region_id: string | null;
-  active: boolean;
+export type TripOffering = Database["public"]["Tables"]["trip_offerings"]["Row"];
+export type BookingWindow = Database["public"]["Tables"]["booking_windows"]["Row"] & {
+  trip_offerings?: { duration_minutes: number; title: string } | null;
+};
+export type BookingBlockoff =
+  Database["public"]["Tables"]["booking_blockoffs"]["Row"];
+export type Booking = Database["public"]["Tables"]["bookings"]["Row"] & {
+  trip_offerings?: { duration_minutes: number; title: string } | null;
+};
+export type PublicBookingBusiness = Pick<
+  Database["public"]["Tables"]["businesses"]["Row"],
+  | "description"
+  | "email"
+  | "id"
+  | "name"
+  | "owner_user_id"
+  | "phone"
+  | "primary_region_id"
+  | "slug"
+  | "website_url"
+>;
+export type RegionNoaaStation =
+  Database["public"]["Tables"]["region_noaa_stations"]["Row"];
+
+export type TideWatcherDay = {
+  date: string;
+  highTides: Array<{ heightFeet: number; time: string }>;
+  lowTides: Array<{ heightFeet: number; time: string }>;
+  moonIlluminationPercent: number;
+  moonPhase: string;
+  noaaStationId: string | null;
+  noaaStationName: string | null;
+  operabilitySummary: {
+    daylightOnly: boolean;
+    message: string;
+    qualifyingWindows: Array<{ end: string; label: string; start: string }>;
+  };
+  sunrise: string;
+  sunset: string;
 };
 
-export type BookingWindow = {
-  id: string;
-  business_id: string;
-  trip_offering_id: string;
-  weekday: number;
-  start_time: string;
-  active: boolean;
-  trip_offerings?: { title: string } | null;
+export type AvailabilitySlot = {
+  available: boolean;
+  date: string;
+  end: string;
+  reason?: string;
+  start: string;
+  tideContext: TideWatcherDay;
+  tripOfferingId: string;
+  tripOfferingTitle: string;
 };
 
-export type Booking = {
-  id: string;
-  business_id: string;
-  trip_offering_id: string;
-  customer_id: string | null;
-  assigned_captain_profile_id: string | null;
-  assigned_vessel_id: string | null;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string | null;
-  scheduled_start: string;
-  scheduled_end: string;
-  party_size: number;
-  status: BookingStatus;
-  customer_notes: string | null;
-  captain_notes: string | null;
-  trip_offerings?: { title: string; duration_minutes: number } | null;
+export type BookingCalendarDay = {
+  blockoffs: BookingBlockoff[];
+  bookings: Booking[];
+  date: string;
+  slots: AvailabilitySlot[];
+  tideContext: TideWatcherDay;
 };
 
-export type PublicBookingBusiness = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  phone: string | null;
-  email: string | null;
-  website_url: string | null;
-};
-
-function dynamicClient(supabase: unknown) {
-  return supabase as DynamicSupabaseClient;
-}
+const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ["requested", "confirmed"];
 
 function isBookingUnavailable(error: unknown) {
   if (!error || typeof error !== "object" || !("message" in error)) {
@@ -86,6 +81,7 @@ function isBookingUnavailable(error: unknown) {
   return (
     message.includes("trip_offerings") ||
     message.includes("booking_windows") ||
+    message.includes("booking_blockoffs") ||
     message.includes("bookings") ||
     message.includes("schema cache") ||
     message.includes("does not exist")
@@ -104,68 +100,197 @@ function throwOrEmpty<T>(error: { message: string } | null, empty: T) {
   throw new Error(error.message);
 }
 
-export async function getTripOfferings(supabase: unknown, businessId: string) {
-  const { data, error } = await (dynamicClient(supabase)
+function dateKey(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function addDays(date: Date, days: number) {
+  const next = new Date(date);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+function startOfUtcDay(value: Date | string) {
+  const date = typeof value === "string" ? new Date(`${value}T00:00:00Z`) : value;
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+function combineDateTime(date: string, time: string) {
+  return new Date(`${date}T${time.slice(0, 5)}:00`);
+}
+
+function overlaps(start: Date, end: Date, otherStart: string, otherEnd: string) {
+  const blockedStart = new Date(otherStart);
+  const blockedEnd = new Date(otherEnd);
+  return start < blockedEnd && end > blockedStart;
+}
+
+function moonPhaseForDay(dayOfMonth: number) {
+  if (dayOfMonth <= 2) return "Full Moon";
+  if (dayOfMonth <= 9) return "Waning Gibbous";
+  if (dayOfMonth <= 15) return "Waning Crescent";
+  if (dayOfMonth <= 17) return "New Moon";
+  if (dayOfMonth <= 23) return "Waxing Crescent";
+  if (dayOfMonth <= 29) return "Waxing Gibbous";
+  return "Full Moon";
+}
+
+function tideHeight(seed: number, offset: number) {
+  return Number((1.2 + Math.sin((seed + offset) / 3) * 1.1 + offset * 0.18).toFixed(1));
+}
+
+export function mockTideWatcherDay({
+  date,
+  station,
+}: {
+  date: string;
+  station: RegionNoaaStation | null;
+}): TideWatcherDay {
+  const day = startOfUtcDay(date);
+  const dayNumber = day.getUTCDate();
+  const sunrise = new Date(day);
+  sunrise.setUTCHours(10, 45 - (dayNumber % 8), 0, 0);
+  const sunset = new Date(day);
+  sunset.setUTCHours(0, 12 + (dayNumber % 12), 0, 0);
+  sunset.setUTCDate(sunset.getUTCDate() + 1);
+
+  const lowMorning = new Date(day);
+  lowMorning.setUTCHours(12 + (dayNumber % 3), 15 + (dayNumber % 40), 0, 0);
+  const lowEvening = new Date(day);
+  lowEvening.setUTCHours(23, 5 + (dayNumber % 45), 0, 0);
+  const highMorning = new Date(day);
+  highMorning.setUTCHours(7 + (dayNumber % 4), 20 + (dayNumber % 30), 0, 0);
+  const highAfternoon = new Date(day);
+  highAfternoon.setUTCHours(18 + (dayNumber % 4), 10 + (dayNumber % 35), 0, 0);
+
+  return {
+    date,
+    highTides: [
+      { heightFeet: tideHeight(dayNumber, 2), time: highMorning.toISOString() },
+      { heightFeet: tideHeight(dayNumber, 5), time: highAfternoon.toISOString() },
+    ],
+    lowTides: [
+      { heightFeet: tideHeight(dayNumber, -1), time: lowMorning.toISOString() },
+      { heightFeet: tideHeight(dayNumber, 1), time: lowEvening.toISOString() },
+    ],
+    moonIlluminationPercent: Math.round(
+      Math.abs(Math.cos((dayNumber / 29.5) * Math.PI * 2)) * 100,
+    ),
+    moonPhase: moonPhaseForDay(dayNumber),
+    noaaStationId: station?.station_id ?? null,
+    noaaStationName: station?.station_name ?? null,
+    operabilitySummary: {
+      daylightOnly: true,
+      message: "Planning context only. Tide-aware availability is not enforced yet.",
+      qualifyingWindows: [
+        {
+          end: sunset.toISOString(),
+          label: "Daylight planning window",
+          start: sunrise.toISOString(),
+        },
+      ],
+    },
+    sunrise: sunrise.toISOString(),
+    sunset: sunset.toISOString(),
+  };
+}
+
+export function tideSnapshot(day: TideWatcherDay) {
+  return {
+    moon_illumination_percent: day.moonIlluminationPercent,
+    moon_phase: day.moonPhase,
+    noaa_station_id: day.noaaStationId,
+    noaa_station_name: day.noaaStationName,
+    operability_summary_json: day.operabilitySummary as Json,
+    sunrise_time: day.sunrise,
+    sunset_time: day.sunset,
+    tide_summary_json: {
+      highTides: day.highTides,
+      lowTides: day.lowTides,
+    } as Json,
+  };
+}
+
+export async function getTripOfferings(supabase: Client, businessId: string) {
+  const { data, error } = await supabase
     .from("trip_offerings")
     .select("*")
     .eq("business_id", businessId)
-    .order("created_at", { ascending: true }) as unknown as Promise<{
-    data: TripOffering[] | null;
-    error: { message: string } | null;
-  }>);
+    .order("created_at", { ascending: true });
 
   const fallback = throwOrEmpty(error, [] as TripOffering[]);
-  if (fallback) {
-    return fallback;
-  }
-
+  if (fallback) return fallback;
   return data ?? [];
 }
 
-export async function getBookingWindows(supabase: unknown, businessId: string) {
-  const { data, error } = await (dynamicClient(supabase)
+export async function getBookingWindows(supabase: Client, businessId: string) {
+  const { data, error } = await supabase
     .from("booking_windows")
-    .select("*, trip_offerings(title)")
+    .select("*, trip_offerings(title, duration_minutes)")
     .eq("business_id", businessId)
     .order("weekday", { ascending: true })
-    .order("start_time", { ascending: true }) as unknown as Promise<{
-    data: BookingWindow[] | null;
-    error: { message: string } | null;
-  }>);
+    .order("start_time", { ascending: true });
 
   const fallback = throwOrEmpty(error, [] as BookingWindow[]);
-  if (fallback) {
-    return fallback;
-  }
-
+  if (fallback) return fallback;
   return data ?? [];
 }
 
-export async function getBookings(supabase: unknown, businessId: string) {
-  const { data, error } = await (dynamicClient(supabase)
+export async function getBookingBlockoffs(
+  supabase: Client,
+  businessId: string,
+  from?: string,
+  to?: string,
+) {
+  let query = supabase
+    .from("booking_blockoffs")
+    .select("*")
+    .eq("business_id", businessId)
+    .eq("active", true)
+    .order("starts_at", { ascending: true });
+
+  if (from) query = query.gte("ends_at", from);
+  if (to) query = query.lte("starts_at", to);
+
+  const { data, error } = await query;
+  const fallback = throwOrEmpty(error, [] as BookingBlockoff[]);
+  if (fallback) return fallback;
+  return data ?? [];
+}
+
+export async function getBookings(
+  supabase: Client,
+  businessId: string,
+  from?: string,
+  to?: string,
+) {
+  let query = supabase
     .from("bookings")
     .select("*, trip_offerings(title, duration_minutes)")
     .eq("business_id", businessId)
-    .gte("scheduled_start", new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString())
-    .order("scheduled_start", { ascending: true }) as unknown as Promise<{
-    data: Booking[] | null;
-    error: { message: string } | null;
-  }>);
+    .order("scheduled_start", { ascending: true });
 
-  const fallback = throwOrEmpty(error, [] as Booking[]);
-  if (fallback) {
-    return fallback;
+  if (from) query = query.gte("scheduled_end", from);
+  if (to) query = query.lte("scheduled_start", to);
+  if (!from) {
+    query = query.gte(
+      "scheduled_start",
+      new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+    );
   }
 
+  const { data, error } = await query;
+  const fallback = throwOrEmpty(error, [] as Booking[]);
+  if (fallback) return fallback;
   return data ?? [];
 }
 
 export async function getBookingById(
-  supabase: unknown,
+  supabase: Client,
   businessId: string,
   bookingId: string,
 ) {
-  const { data, error } = await dynamicClient(supabase)
+  const { data, error } = await supabase
     .from("bookings")
     .select("*, trip_offerings(title, duration_minutes)")
     .eq("business_id", businessId)
@@ -173,95 +298,224 @@ export async function getBookingById(
     .maybeSingle();
 
   if (error) {
-    if (isBookingUnavailable(error)) {
-      return null;
-    }
-
+    if (isBookingUnavailable(error)) return null;
     throw new Error(error.message);
   }
 
   return data as Booking | null;
 }
 
-export async function getPublicBookingBusiness(
-  supabase: unknown,
-  slug: string,
-) {
-  const { data, error } = await dynamicClient(supabase)
+export async function getPublicBookingBusiness(supabase: Client, slug: string) {
+  const { data, error } = await supabase
     .from("businesses")
-    .select("id, name, slug, description, phone, email, website_url")
+    .select(
+      "id, name, slug, description, phone, email, website_url, primary_region_id, owner_user_id",
+    )
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
+  if (error) throw new Error(error.message);
   return data as PublicBookingBusiness | null;
 }
 
-export async function createTripOffering(
-  supabase: unknown,
-  offering: Omit<TripOffering, "id" | "active"> & { active: boolean },
+export async function getDefaultNoaaStation(
+  supabase: Client,
+  regionId: string | null,
 ) {
-  const { data, error } = await dynamicClient(supabase)
+  if (!regionId) return null;
+
+  const { data, error } = await supabase
+    .from("region_noaa_stations")
+    .select("*")
+    .eq("region_id", regionId)
+    .eq("active", true)
+    .order("is_default", { ascending: false })
+    .order("station_name", { ascending: true })
+    .limit(1);
+
+  if (error) throw new Error(error.message);
+  return data[0] ?? null;
+}
+
+export function buildCalendarDays({
+  blockoffs,
+  bookings,
+  month,
+  offerings,
+  station,
+  windows,
+}: {
+  blockoffs: BookingBlockoff[];
+  bookings: Booking[];
+  month: string;
+  offerings: TripOffering[];
+  station: RegionNoaaStation | null;
+  windows: BookingWindow[];
+}): BookingCalendarDay[] {
+  const [year, monthIndex] = month.split("-").map(Number);
+  const firstDay = new Date(Date.UTC(year, monthIndex - 1, 1));
+  const nextMonth = new Date(Date.UTC(year, monthIndex, 1));
+  const days: BookingCalendarDay[] = [];
+  const offeringMap = new Map(offerings.map((offering) => [offering.id, offering]));
+
+  for (let day = firstDay; day < nextMonth; day = addDays(day, 1)) {
+    const date = dateKey(day);
+    const weekday = day.getUTCDay();
+    const dayBookings = bookings.filter((booking) =>
+      booking.scheduled_start.startsWith(date),
+    );
+    const dayBlockoffs = blockoffs.filter((blockoff) =>
+      overlaps(
+        combineDateTime(date, "00:00"),
+        combineDateTime(date, "23:59"),
+        blockoff.starts_at,
+        blockoff.ends_at,
+      ),
+    );
+    const tideContext = mockTideWatcherDay({ date, station });
+    const dayWindows = windows.filter((window) => window.weekday === weekday && window.active);
+    const slots = dayWindows.flatMap((window) => {
+      const offering = offeringMap.get(window.trip_offering_id);
+      if (!offering || !offering.active) return [];
+
+      const start = combineDateTime(date, window.start_time);
+      const end = new Date(start.getTime() + offering.duration_minutes * 60 * 1000);
+      const conflictBooking = bookings.find(
+        (booking) =>
+          ACTIVE_BOOKING_STATUSES.includes(booking.status as BookingStatus) &&
+          overlaps(start, end, booking.scheduled_start, booking.scheduled_end),
+      );
+      const conflictBlockoff = blockoffs.find((blockoff) =>
+        overlaps(start, end, blockoff.starts_at, blockoff.ends_at),
+      );
+
+      return [
+        {
+          available: !conflictBooking && !conflictBlockoff,
+          date,
+          end: end.toISOString(),
+          reason: conflictBooking
+            ? "Booked"
+            : conflictBlockoff
+              ? conflictBlockoff.reason || "Blocked"
+              : undefined,
+          start: start.toISOString(),
+          tideContext,
+          tripOfferingId: offering.id,
+          tripOfferingTitle: offering.title,
+        },
+      ];
+    });
+
+    days.push({
+      blockoffs: dayBlockoffs,
+      bookings: dayBookings,
+      date,
+      slots,
+      tideContext,
+    });
+  }
+
+  return days;
+}
+
+export async function getAvailabilityCalendar({
+  businessId,
+  month,
+  primaryRegionId,
+  supabase,
+}: {
+  businessId: string;
+  month: string;
+  primaryRegionId: string | null;
+  supabase: Client;
+}) {
+  const [year, monthIndex] = month.split("-").map(Number);
+  const from = new Date(Date.UTC(year, monthIndex - 1, 1)).toISOString();
+  const to = new Date(Date.UTC(year, monthIndex, 1)).toISOString();
+  const [offerings, windows, bookings, blockoffs, station] = await Promise.all([
+    getTripOfferings(supabase, businessId),
+    getBookingWindows(supabase, businessId),
+    getBookings(supabase, businessId, from, to),
+    getBookingBlockoffs(supabase, businessId, from, to),
+    getDefaultNoaaStation(supabase, primaryRegionId),
+  ]);
+
+  return {
+    blockoffs,
+    bookings,
+    days: buildCalendarDays({ blockoffs, bookings, month, offerings, station, windows }),
+    offerings,
+    station,
+    windows,
+  };
+}
+
+export async function createTripOffering(
+  supabase: Client,
+  offering: Database["public"]["Tables"]["trip_offerings"]["Insert"],
+) {
+  const { data, error } = await supabase
     .from("trip_offerings")
     .insert(offering)
     .select("*")
     .single();
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data as TripOffering;
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function createBookingWindow(
-  supabase: unknown,
-  window: Omit<BookingWindow, "id" | "trip_offerings">,
+  supabase: Client,
+  window: Database["public"]["Tables"]["booking_windows"]["Insert"],
 ) {
-  const { data, error } = await dynamicClient(supabase)
+  const { data, error } = await supabase
     .from("booking_windows")
     .insert(window)
     .select("*")
     .single();
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  if (error) throw new Error(error.message);
+  return data;
+}
 
-  return data as BookingWindow;
+export async function createBookingBlockoff(
+  supabase: Client,
+  blockoff: Database["public"]["Tables"]["booking_blockoffs"]["Insert"],
+) {
+  const { data, error } = await supabase
+    .from("booking_blockoffs")
+    .insert(blockoff)
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function createBookingRequest(
-  supabase: unknown,
-  booking: Omit<Booking, "id" | "trip_offerings" | "status"> & {
-    status: "requested";
-  },
+  supabase: Client,
+  booking: Database["public"]["Tables"]["bookings"]["Insert"],
 ) {
-  const { data, error } = await dynamicClient(supabase)
+  const { data, error } = await supabase
     .from("bookings")
     .insert(booking)
     .select("*")
     .single();
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data as Booking;
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function updateBookingStatus(
-  supabase: unknown,
+  supabase: Client,
   businessId: string,
   bookingId: string,
   status: BookingStatus,
-  extra: Record<string, unknown> = {},
+  extra: Database["public"]["Tables"]["bookings"]["Update"] = {},
 ) {
-  const { data, error } = await dynamicClient(supabase)
+  const { data, error } = await supabase
     .from("bookings")
     .update({ ...extra, status })
     .eq("business_id", businessId)
@@ -269,37 +523,55 @@ export async function updateBookingStatus(
     .select("*")
     .single();
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data as Booking;
+  if (error) throw new Error(error.message);
+  return data;
 }
 
-export async function attachTripToBooking(
-  supabase: unknown,
-  {
-    bookingId,
-    businessId,
-    tripId,
-  }: {
-    bookingId: string;
-    businessId: string;
-    tripId: string;
-  },
+export async function updateBooking(
+  supabase: Client,
+  businessId: string,
+  bookingId: string,
+  update: Database["public"]["Tables"]["bookings"]["Update"],
 ) {
-  const { error } = await dynamicClient(supabase)
-    .from("trips")
-    .update({ booking_id: bookingId, business_id: businessId })
-    .eq("id", tripId)
-    .select("id")
+  const { data, error } = await supabase
+    .from("bookings")
+    .update(update)
+    .eq("business_id", businessId)
+    .eq("id", bookingId)
+    .select("*")
     .single();
 
-  if (error) {
-    if (isBookingUnavailable(error)) {
-      return;
-    }
+  if (error) throw new Error(error.message);
+  return data;
+}
 
-    throw new Error(error.message);
-  }
+export async function slotHasConflict({
+  businessId,
+  end,
+  ignoreBookingId,
+  start,
+  supabase,
+}: {
+  businessId: string;
+  end: Date;
+  ignoreBookingId?: string;
+  start: Date;
+  supabase: Client;
+}) {
+  const [bookings, blockoffs] = await Promise.all([
+    getBookings(supabase, businessId, start.toISOString(), end.toISOString()),
+    getBookingBlockoffs(supabase, businessId, start.toISOString(), end.toISOString()),
+  ]);
+
+  const bookingConflict = bookings.some(
+    (booking) =>
+      booking.id !== ignoreBookingId &&
+      ACTIVE_BOOKING_STATUSES.includes(booking.status as BookingStatus) &&
+      overlaps(start, end, booking.scheduled_start, booking.scheduled_end),
+  );
+  const blockoffConflict = blockoffs.some((blockoff) =>
+    overlaps(start, end, blockoff.starts_at, blockoff.ends_at),
+  );
+
+  return bookingConflict || blockoffConflict;
 }

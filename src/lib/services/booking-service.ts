@@ -37,6 +37,13 @@ export type PublicBookingBusiness = Pick<
 >;
 export type RegionNoaaStation =
   Database["public"]["Tables"]["region_noaa_stations"]["Row"];
+export type BusinessNoaaPreference =
+  Database["public"]["Tables"]["business_noaa_preferences"]["Row"];
+export type BookingReminder = Database["public"]["Tables"]["tasks"]["Row"];
+export type CalendarCrewMember = Pick<
+  Database["public"]["Tables"]["business_members"]["Row"],
+  "id" | "invited_email" | "invited_name" | "role" | "status" | "user_id"
+>;
 
 export type TideWatcherDay = {
   date: string;
@@ -74,6 +81,7 @@ export type BookingCalendarDay = {
   dateWindows: BookingDateWindow[];
   date: string;
   fullyBlocked: boolean;
+  reminders: BookingReminder[];
   slots: AvailabilitySlot[];
   tideContext: TideWatcherDay;
 };
@@ -389,12 +397,137 @@ export async function getDefaultNoaaStation(
   return null;
 }
 
+export async function getNoaaStationOptions(
+  supabase: Client,
+  regionId: string | null,
+) {
+  if (!regionId) return [];
+
+  let currentRegionId: string | null = regionId;
+  const stations: RegionNoaaStation[] = [];
+  const seen = new Set<string>();
+
+  for (let depth = 0; currentRegionId && depth < 5; depth += 1) {
+    const { data, error } = await supabase
+      .from("region_noaa_stations")
+      .select("*")
+      .eq("region_id", currentRegionId)
+      .eq("active", true)
+      .order("is_default", { ascending: false })
+      .order("station_name", { ascending: true });
+
+    if (error) throw new Error(error.message);
+    for (const station of data ?? []) {
+      if (!seen.has(station.id)) {
+        seen.add(station.id);
+        stations.push(station);
+      }
+    }
+
+    const regionResult = (await supabase
+      .from("regions")
+      .select("parent_region_id")
+      .eq("id", currentRegionId)
+      .maybeSingle()) as {
+      data: { parent_region_id: string | null } | null;
+      error: { message: string } | null;
+    };
+
+    if (regionResult.error) throw new Error(regionResult.error.message);
+    currentRegionId = regionResult.data?.parent_region_id ?? null;
+  }
+
+  return stations;
+}
+
+export async function getBusinessNoaaPreference(
+  supabase: Client,
+  businessId: string,
+) {
+  const { data, error } = await supabase
+    .from("business_noaa_preferences")
+    .select("*")
+    .eq("business_id", businessId)
+    .eq("active", true)
+    .maybeSingle();
+
+  const fallback = throwOrEmpty(error, null as BusinessNoaaPreference | null);
+  if (fallback !== null) return fallback;
+  return data as BusinessNoaaPreference | null;
+}
+
+export async function saveBusinessNoaaPreference({
+  businessId,
+  station,
+  supabase,
+}: {
+  businessId: string;
+  station: RegionNoaaStation;
+  supabase: Client;
+}) {
+  const { data, error } = await supabase
+    .from("business_noaa_preferences")
+    .upsert(
+      {
+        active: true,
+        business_id: businessId,
+        region_noaa_station_id: station.id,
+        station_id: station.station_id,
+        station_name: station.station_name,
+      },
+      { onConflict: "business_id" },
+    )
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function getCalendarReminders(
+  supabase: Client,
+  businessId: string,
+  from: string,
+  to: string,
+) {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*")
+    .eq("business_id", businessId)
+    .in("status", ["open", "snoozed"])
+    .gte("due_at", from)
+    .lt("due_at", to)
+    .order("due_at", { ascending: true });
+
+  const fallback = throwOrEmpty(error, [] as BookingReminder[]);
+  if (fallback) return fallback;
+  return data ?? [];
+}
+
+export async function getCalendarCrewMembers(
+  supabase: Client,
+  businessId: string,
+) {
+  const { data, error } = await supabase
+    .from("business_members")
+    .select("id, invited_email, invited_name, role, status, user_id")
+    .eq("business_id", businessId)
+    .eq("role", "first_mate")
+    .in("status", ["active", "invited"])
+    .order("created_at", { ascending: true });
+
+  const fallback = throwOrEmpty(error, [] as CalendarCrewMember[]);
+  if (fallback) return fallback;
+  return data ?? [];
+}
+
 export function buildCalendarDays({
   blockoffs,
   bookings,
   dateWindows,
   month,
   offerings,
+  reminders,
   station,
   windows,
 }: {
@@ -403,6 +536,7 @@ export function buildCalendarDays({
   dateWindows: BookingDateWindow[];
   month: string;
   offerings: TripOffering[];
+  reminders: BookingReminder[];
   station: RegionNoaaStation | null;
   windows: BookingWindow[];
 }): BookingCalendarDay[] {
@@ -420,6 +554,11 @@ export function buildCalendarDays({
     const dayBookings = bookings.filter((booking) =>
       overlaps(dayStart, dayEnd, booking.scheduled_start, booking.scheduled_end),
     );
+    const dayReminders = reminders.filter((reminder) => {
+      if (!reminder.due_at) return false;
+      const dueAt = new Date(reminder.due_at);
+      return dueAt >= dayStart && dueAt <= dayEnd;
+    });
     const dayBlockoffs = blockoffs.filter((blockoff) =>
       overlaps(dayStart, dayEnd, blockoff.starts_at, blockoff.ends_at),
     );
@@ -507,6 +646,7 @@ export function buildCalendarDays({
       dateWindows: dayDateWindows,
       date,
       fullyBlocked,
+      reminders: dayReminders,
       slots,
       tideContext,
     });
@@ -519,28 +659,50 @@ export async function getAvailabilityCalendar({
   businessId,
   month,
   primaryRegionId,
+  stationId,
   supabase,
 }: {
   businessId: string;
   month: string;
   primaryRegionId: string | null;
+  stationId?: string | null;
   supabase: Client;
 }) {
   const [year, monthIndex] = month.split("-").map(Number);
   const from = new Date(Date.UTC(year, monthIndex - 1, 1)).toISOString();
   const to = new Date(Date.UTC(year, monthIndex, 1)).toISOString();
-  const [offerings, windows, dateWindows, bookings, blockoffs, station] = await Promise.all([
+  const [
+    offerings,
+    windows,
+    dateWindows,
+    bookings,
+    blockoffs,
+    stationOptions,
+    preference,
+    reminders,
+    crewMembers,
+  ] = await Promise.all([
     getTripOfferings(supabase, businessId),
     getBookingWindows(supabase, businessId),
     getBookingDateWindows(supabase, businessId, from, to),
     getBookings(supabase, businessId, from, to),
     getBookingBlockoffs(supabase, businessId, from, to),
-    getDefaultNoaaStation(supabase, primaryRegionId),
+    getNoaaStationOptions(supabase, primaryRegionId),
+    getBusinessNoaaPreference(supabase, businessId),
+    getCalendarReminders(supabase, businessId, from, to),
+    getCalendarCrewMembers(supabase, businessId),
   ]);
+  const selectedStation =
+    stationOptions.find((station) => station.id === stationId) ??
+    stationOptions.find((station) => station.id === preference?.region_noaa_station_id) ??
+    stationOptions.find((station) => station.is_default) ??
+    stationOptions[0] ??
+    null;
 
   return {
     blockoffs,
     bookings,
+    crewMembers,
     dateWindows,
     days: buildCalendarDays({
       blockoffs,
@@ -548,11 +710,15 @@ export async function getAvailabilityCalendar({
       dateWindows,
       month,
       offerings,
-      station,
+      reminders,
+      station: selectedStation,
       windows,
     }),
     offerings,
-    station,
+    reminders,
+    savedStationId: preference?.region_noaa_station_id ?? null,
+    station: selectedStation,
+    stationOptions,
     windows,
   };
 }

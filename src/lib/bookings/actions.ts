@@ -10,9 +10,8 @@ import {
   createTripOffering,
   getAvailabilityCalendar,
   getBookingById,
-  getDefaultNoaaStation,
   getPublicBookingBusiness,
-  mockTideWatcherDay,
+  saveBusinessNoaaPreference,
   slotHasConflict,
   tideSnapshot,
   type BookingStatus,
@@ -418,6 +417,30 @@ export async function deactivateBookingBlockoffAction(formData: FormData) {
   revalidateBookingSurfaces(businessContext.business.slug);
 }
 
+export async function saveNoaaStationPreferenceAction(formData: FormData) {
+  const stationId = requireId(formData, "region_noaa_station_id");
+  const { businessContext, supabase } = await requireBusiness();
+  const calendar = await getAvailabilityCalendar({
+    businessId: businessContext.business.id,
+    month: text(formData, "month") || new Date().toISOString().slice(0, 7),
+    primaryRegionId: businessContext.business.primary_region_id,
+    stationId,
+    supabase,
+  });
+  const station = calendar.stationOptions.find((option) => option.id === stationId);
+
+  if (!station) throw new Error("Choose a valid NOAA station for this business.");
+
+  await saveBusinessNoaaPreference({
+    businessId: businessContext.business.id,
+    station,
+    supabase,
+  });
+
+  revalidateBookingSurfaces(businessContext.business.slug);
+  redirect(`/calendar?month=${text(formData, "month") || new Date().toISOString().slice(0, 7)}`);
+}
+
 export async function requestBookingAction(
   _previousState: BookingFormState,
   formData: FormData,
@@ -475,8 +498,6 @@ export async function requestBookingAction(
       return { error: "That time is no longer available. Choose another slot." };
     }
 
-    const station = await getDefaultNoaaStation(supabase, business.primary_region_id);
-    const tideDay = mockTideWatcherDay({ date, station });
     const customer = await findOrCreateCustomer({
       businessId: business.id,
       captainUserId: business.owner_user_id,
@@ -488,7 +509,7 @@ export async function requestBookingAction(
     });
 
     await createBookingRequest(supabase, {
-      ...tideSnapshot(tideDay),
+      ...tideSnapshot(matchingSlot.tideContext),
       angler_user_id: user.id,
       assigned_captain_profile_id: null,
       assigned_vessel_id: null,

@@ -5,8 +5,11 @@ import { useActionState, useMemo, useState } from "react";
 import type { BookingFormState } from "@/lib/bookings/actions";
 import type {
   Booking,
-  BookingWindow,
   BookingCalendarDay,
+  BookingReminder,
+  BookingWindow,
+  CalendarCrewMember,
+  RegionNoaaStation,
   TripOffering,
 } from "@/lib/services/booking-service";
 
@@ -60,6 +63,16 @@ function currentMonth() {
 
 function weekdayLabel(value: number) {
   return weekdays[value] ?? "Weekly";
+}
+
+function calendarHref(month: string, stationId?: string | null) {
+  const params = new URLSearchParams({ month });
+  if (stationId) params.set("station", stationId);
+  return `/calendar?${params.toString()}`;
+}
+
+function crewDisplayName(member: CalendarCrewMember) {
+  return member.invited_name || member.invited_email || "Crew member";
 }
 
 function FormMessage({ state }: Readonly<{ state: BookingFormState }>) {
@@ -162,23 +175,41 @@ function BookingRow({
 }
 
 function CalendarDay({
+  crewMembers,
   day,
+  showAvailable,
+  showBookings,
+  showCrew,
   showMoon,
+  showReminders,
+  showUnavailable,
   showOperability,
   showSun,
   showTides,
   onSelect,
 }: Readonly<{
+  crewMembers: CalendarCrewMember[];
   day: BookingCalendarDay;
+  showAvailable: boolean;
+  showBookings: boolean;
+  showCrew: boolean;
   showMoon: boolean;
+  showReminders: boolean;
+  showUnavailable: boolean;
   showOperability: boolean;
   showSun: boolean;
   showTides: boolean;
   onSelect: () => void;
 }>) {
-  const publishedSlots = day.slots.filter((slot) => slot.available);
+  const publishedSlots = showAvailable
+    ? day.slots.filter((slot) => slot.available)
+    : [];
+  const visibleBookings = showBookings ? day.bookings : [];
+  const visibleBlockoffs = showUnavailable ? day.blockoffs : [];
+  const visibleReminders = showReminders ? day.reminders : [];
   const dayNumber = new Date(`${day.date}T00:00:00`).getDate();
-  const cellClass = day.fullyBlocked
+  const isBlocked = showUnavailable && day.fullyBlocked;
+  const cellClass = isBlocked
     ? "border-slate-950 bg-slate-950 text-white"
     : "border-[#cdbb9a] bg-white/82 text-slate-950 hover:border-[#d97941]";
 
@@ -189,17 +220,17 @@ function CalendarDay({
       type="button"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className={day.fullyBlocked ? "text-sm font-bold text-white" : "text-sm font-bold text-slate-950"}>
+        <span className={isBlocked ? "text-sm font-bold text-white" : "text-sm font-bold text-slate-950"}>
           {dayNumber}
         </span>
-        {!day.fullyBlocked && publishedSlots.length > 0 && (
+        {!isBlocked && publishedSlots.length > 0 && (
           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
             {publishedSlots.length}
           </span>
         )}
       </div>
 
-      {day.fullyBlocked ? (
+      {isBlocked ? (
         <div className="mt-2 rounded bg-white/10 px-2 py-1 text-xs font-bold uppercase tracking-[0.08em] text-white">
           Blocked
         </div>
@@ -213,7 +244,15 @@ function CalendarDay({
               {formatTime(slot.start)} {slot.tripOfferingTitle}
             </span>
           ))}
-          {day.bookings.slice(0, 2).map((booking) => (
+          {visibleBlockoffs.slice(0, 1).map((blockoff) => (
+            <span
+              className="truncate rounded bg-slate-700 px-2 py-1 text-xs font-semibold text-white"
+              key={blockoff.id}
+            >
+              {formatTime(blockoff.starts_at)} blocked
+            </span>
+          ))}
+          {visibleBookings.slice(0, 2).map((booking) => (
             <span
               className="truncate rounded bg-[#d97941] px-2 py-1 text-xs font-semibold text-white"
               key={booking.id}
@@ -221,12 +260,39 @@ function CalendarDay({
               {formatTime(booking.scheduled_start)} {booking.status.replaceAll("_", " ")}
             </span>
           ))}
-          {(publishedSlots.length > 2 || day.bookings.length > 2) && (
+          {visibleReminders.slice(0, 2).map((reminder) => (
+            <span
+              className="truncate rounded bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900"
+              key={reminder.id}
+            >
+              {reminder.due_at ? formatTime(reminder.due_at) : ""} {reminder.title}
+            </span>
+          ))}
+          {(publishedSlots.length > 2 ||
+            visibleBookings.length > 2 ||
+            visibleBlockoffs.length > 1 ||
+            visibleReminders.length > 2) && (
             <span className="text-xs font-semibold text-slate-500">
-              +{Math.max(0, publishedSlots.length + day.bookings.length - 2)} more
+              +
+              {Math.max(
+                0,
+                publishedSlots.length +
+                  visibleBookings.length +
+                  visibleBlockoffs.length +
+                  visibleReminders.length -
+                  5,
+              )}{" "}
+              more
             </span>
           )}
           <div className="mt-auto grid gap-1 pt-2 text-[11px] leading-4 text-slate-600">
+            {showCrew && (
+              <span>
+                {crewMembers.length > 0
+                  ? `${crewMembers.length} crew on roster - schedule unassigned`
+                  : "No crew scheduled"}
+              </span>
+            )}
             {showSun && (
               <span>
                 Sun {formatTime(day.tideContext.sunrise)} /{" "}
@@ -639,15 +705,19 @@ export function BookingManagement({
   createBookingDateWindowAction,
   createBookingWindowAction,
   createTripOfferingAction,
+  crewMembers,
   deactivateBookingBlockoffAction,
   deactivateBookingDateWindowAction,
   deactivateBookingWindowAction,
   deactivateTripOfferingAction,
   month,
   offerings,
-  publicBookingHref,
+  reminders,
+  savedStationId,
+  saveNoaaStationPreferenceAction,
   startBookingTripAction,
-  stationName,
+  station,
+  stationOptions,
   updateBookingStatusAction,
   windows,
 }: Readonly<{
@@ -669,15 +739,19 @@ export function BookingManagement({
     previousState: BookingFormState,
     formData: FormData,
   ) => Promise<BookingFormState>;
+  crewMembers: CalendarCrewMember[];
   deactivateBookingBlockoffAction: (formData: FormData) => Promise<void>;
   deactivateBookingDateWindowAction: (formData: FormData) => Promise<void>;
   deactivateBookingWindowAction: (formData: FormData) => Promise<void>;
   deactivateTripOfferingAction: (formData: FormData) => Promise<void>;
   month: string;
   offerings: TripOffering[];
-  publicBookingHref: string;
+  reminders: BookingReminder[];
+  savedStationId: string | null;
+  saveNoaaStationPreferenceAction: (formData: FormData) => Promise<void>;
   startBookingTripAction: (formData: FormData) => Promise<void>;
-  stationName: string | null;
+  station: RegionNoaaStation | null;
+  stationOptions: RegionNoaaStation[];
   updateBookingStatusAction: (formData: FormData) => Promise<void>;
   windows: BookingWindow[];
 }>) {
@@ -698,10 +772,16 @@ export function BookingManagement({
     initialState,
   );
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedStationId, setSelectedStationId] = useState(station?.id ?? "");
+  const [showAvailable, setShowAvailable] = useState(true);
+  const [showUnavailable, setShowUnavailable] = useState(true);
+  const [showBookings, setShowBookings] = useState(true);
   const [showSun, setShowSun] = useState(false);
   const [showMoon, setShowMoon] = useState(false);
   const [showTides, setShowTides] = useState(false);
   const [showOperability, setShowOperability] = useState(false);
+  const [showCrew, setShowCrew] = useState(false);
+  const [showReminders, setShowReminders] = useState(false);
   const selectedDay = selectedDate
     ? calendarDays.find((day) => day.date === selectedDate) ?? null
     : null;
@@ -719,9 +799,18 @@ export function BookingManagement({
   const previousMonth = addMonths(month, -1);
   const nextMonth = addMonths(month, 1);
   const todayMonth = currentMonth();
+  const bookingCount = calendarDays.reduce(
+    (total, day) => total + day.bookings.length,
+    0,
+  );
   const selectDate = (date: string) => {
     window.scrollTo({ top: 0 });
     setSelectedDate(date);
+  };
+  const stationName = station?.station_name ?? "Station not selected";
+  const previewHref = calendarHref(month, selectedStationId || station?.id);
+  const previewStation = () => {
+    window.location.href = previewHref;
   };
 
   return (
@@ -731,45 +820,98 @@ export function BookingManagement({
           <div>
             <p className="ledger-label text-xs font-semibold">Booking calendar</p>
             <h1 className="mt-1 text-2xl font-semibold text-slate-950">
-              {formatMonth(month)}
+              {formatMonth(month)} - {stationName}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
               {visibleSlotCount} captain-published slot
-              {visibleSlotCount === 1 ? "" : "s"} - station{" "}
-              {stationName || "not selected"}
+              {visibleSlotCount === 1 ? "" : "s"} - {bookingCount} booking
+              {bookingCount === 1 ? "" : "s"} or request
+              {bookingCount === 1 ? "" : "s"} - {reminders.length} reminder
+              {reminders.length === 1 ? "" : "s"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
               className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
-              href={`/calendar?month=${previousMonth}`}
+              href={calendarHref(previousMonth, station?.id)}
             >
               Previous
             </Link>
             <Link
               className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
-              href={`/calendar?month=${todayMonth}`}
+              href={calendarHref(todayMonth, station?.id)}
             >
               Today
             </Link>
             <Link
               className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
-              href={`/calendar?month=${nextMonth}`}
+              href={calendarHref(nextMonth, station?.id)}
             >
               Next
             </Link>
-            <Link
-              className="btn-primary-ledger inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold"
-              href={publicBookingHref}
-            >
-              Public booking page
-            </Link>
-            <Link
-              className="btn-secondary-ledger inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold"
-              href="/tackle-box/tide-watcher"
-            >
-              Tide Watcher
-            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <aside className="ledger-card rounded-lg p-3 sm:p-4">
+          <p className="ledger-label text-xs font-semibold">Calendar filters</p>
+          <form action={saveNoaaStationPreferenceAction} className="mt-3 grid gap-3">
+            <input name="month" type="hidden" value={month} />
+            <label className="grid gap-2 text-sm font-semibold text-slate-800">
+              NOAA station
+              <select
+                className={inputClass}
+                name="region_noaa_station_id"
+                onChange={(event) => setSelectedStationId(event.target.value)}
+                value={selectedStationId}
+              >
+                {stationOptions.length === 0 ? (
+                  <option value="">No stations available</option>
+                ) : (
+                  stationOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.station_name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              <button
+                className="btn-secondary-ledger h-10 rounded-md px-3 text-sm font-semibold"
+                onClick={previewStation}
+                type="button"
+              >
+                Preview station
+              </button>
+              <button className="btn-primary-ledger h-10 rounded-md px-3 text-sm font-semibold">
+                Save default
+              </button>
+            </div>
+            {savedStationId === station?.id && (
+              <p className="text-xs font-semibold text-emerald-700">
+                Saved as business default.
+              </p>
+            )}
+          </form>
+
+          <div className="mt-5 grid gap-2 border-t border-[#cdbb9a] pt-4">
+            <LayerToggle
+              checked={showAvailable}
+              label="Available"
+              onChange={setShowAvailable}
+            />
+            <LayerToggle
+              checked={showUnavailable}
+              label="Unavailable"
+              onChange={setShowUnavailable}
+            />
+            <LayerToggle
+              checked={showBookings}
+              label="Booked"
+              onChange={setShowBookings}
+            />
             <LayerToggle checked={showSun} label="Sun" onChange={setShowSun} />
             <LayerToggle checked={showMoon} label="Moon" onChange={setShowMoon} />
             <LayerToggle checked={showTides} label="Tides" onChange={setShowTides} />
@@ -778,39 +920,69 @@ export function BookingManagement({
               label="Operating"
               onChange={setShowOperability}
             />
+            <LayerToggle checked={showCrew} label="Crew" onChange={setShowCrew} />
+            <LayerToggle
+              checked={showReminders}
+              label="Reminders"
+              onChange={setShowReminders}
+            />
           </div>
-        </div>
-      </section>
 
-      <section className="ledger-card overflow-hidden rounded-lg">
-        <div className="hidden grid-cols-7 border-b border-[#cdbb9a] bg-[#f8f3e8]/92 text-center text-xs font-bold uppercase tracking-[0.08em] text-slate-600 lg:grid">
-          {weekdays.map((weekday) => (
-            <div className="border-r border-[#d8c8aa] px-2 py-2 last:border-r-0" key={weekday}>
-              {weekday}
+          <div className="mt-5 grid gap-3 border-t border-[#cdbb9a] pt-4 text-sm text-slate-700">
+            <div>
+              <p className="font-semibold text-slate-950">Crew roster</p>
+              <p className="mt-1 text-xs leading-5">
+                {crewMembers.length > 0
+                  ? `${crewMembers.map(crewDisplayName).join(", ")}. Schedule assignments are not set yet.`
+                  : "No active crew roster yet."}
+              </p>
             </div>
-          ))}
-        </div>
-        <div className="grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-7 lg:gap-0 lg:p-0">
-          {Array.from({ length: leadingBlankCount }).map((_, index) => (
-            <div
-              aria-hidden="true"
-              className="hidden min-h-40 border border-[#d8c8aa] bg-white/35 lg:block"
-              key={`blank-${index}`}
-            />
-          ))}
-          {calendarDays.map((day) => (
-            <CalendarDay
-              day={day}
-              key={day.date}
-              onSelect={() => selectDate(day.date)}
-              showMoon={showMoon}
-              showOperability={showOperability}
-              showSun={showSun}
-              showTides={showTides}
-            />
-          ))}
-        </div>
-      </section>
+            <div>
+              <p className="font-semibold text-slate-950">Reminders</p>
+              <p className="mt-1 text-xs leading-5">
+                {reminders.length} open or snoozed reminder
+                {reminders.length === 1 ? "" : "s"} due this month.
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        <section className="ledger-card overflow-hidden rounded-lg">
+          <div className="hidden grid-cols-7 border-b border-[#cdbb9a] bg-[#f8f3e8]/92 text-center text-xs font-bold uppercase tracking-[0.08em] text-slate-600 lg:grid">
+            {weekdays.map((weekday) => (
+              <div className="border-r border-[#d8c8aa] px-2 py-2 last:border-r-0" key={weekday}>
+                {weekday}
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-7 lg:gap-0 lg:p-0">
+            {Array.from({ length: leadingBlankCount }).map((_, index) => (
+              <div
+                aria-hidden="true"
+                className="hidden min-h-40 border border-[#d8c8aa] bg-white/35 lg:block"
+                key={`blank-${index}`}
+              />
+            ))}
+            {calendarDays.map((day) => (
+              <CalendarDay
+                crewMembers={crewMembers}
+                day={day}
+                key={day.date}
+                onSelect={() => selectDate(day.date)}
+                showAvailable={showAvailable}
+                showBookings={showBookings}
+                showCrew={showCrew}
+                showMoon={showMoon}
+                showOperability={showOperability}
+                showReminders={showReminders}
+                showSun={showSun}
+                showTides={showTides}
+                showUnavailable={showUnavailable}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
 
       {bookings.length > 0 && (
         <section className="ledger-card rounded-lg p-4">

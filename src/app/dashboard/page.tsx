@@ -1,10 +1,17 @@
 import Link from "next/link";
+import { FeedLayout } from "@/components/social/feed-layout";
 import { getDashboardStats } from "@/lib/dashboard/dashboard-service";
+import { getFollowedCaptainIds } from "@/lib/services/follow-service";
 import { getRecentProofTrips } from "@/lib/proof/proof-library-service";
+import {
+  getPublicDiscoveryPosts,
+  getPublishedFeedForCaptains,
+} from "@/lib/services/published-post-service";
 import { createClient } from "@/lib/supabase/server";
 import {
   getProfile,
   getProfileDisplayName,
+  getProfilePhotoSignedUrl,
 } from "@/lib/services/profile-service";
 import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { getOpenTasks } from "@/lib/services/task-service";
@@ -68,6 +75,7 @@ export default async function DashboardPage() {
     openTasks,
     recentProof,
     stats,
+    followedCaptainIds,
   ] =
     await Promise.all([
     getProfile(supabase, user.id),
@@ -76,22 +84,37 @@ export default async function DashboardPage() {
     getOpenTasks(supabase, user.id, 4),
     getRecentProofTrips(supabase, user.id, 3),
     getDashboardStats(supabase, user.id),
+    getFollowedCaptainIds(supabase, user.id),
   ]);
 
+  const posts =
+    followedCaptainIds.length > 0
+      ? await getPublishedFeedForCaptains(supabase, followedCaptainIds)
+      : await getPublicDiscoveryPosts(supabase);
+  const discoveryMode = followedCaptainIds.length === 0;
+  const profilePhotoSignedUrl = await getProfilePhotoSignedUrl(
+    supabase,
+    profile,
+  );
   const displayName = businessContext?.business.name ?? getProfileDisplayName(profile, user);
   const quickStats = [
-    ["Trips", stats.tripsThisMonth],
-    ["Drafts", stats.generatedTrips],
-    ["Reminders", stats.openTasks],
-    ["Customers", stats.customerCount],
-    ["Catch rows", stats.catchEntryCount],
+    { label: "Trips", value: stats.tripsThisMonth },
+    { label: "Drafts", value: stats.generatedTrips },
+    { label: "Reminders", value: stats.openTasks },
+    { label: "Customers", value: stats.customerCount },
+    { label: "Catch rows", value: stats.catchEntryCount },
   ];
+  const profileSummary =
+    profile?.angler_bio ||
+    profile?.profile_highlight ||
+    profile?.favorite_fish_tale ||
+    "Build your CatchLedger profile with trip proof, media, and captain activity.";
 
   return (
     <div className="space-y-6">
       <section className="ledger-card rounded-lg p-6">
         <p className="ledger-label text-sm font-semibold">
-          Dashboard
+          Home
         </p>
         <h1 className="mt-3 text-3xl font-semibold">Welcome, {displayName}.</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
@@ -105,16 +128,16 @@ export default async function DashboardPage() {
           </p>
         )}
         <div className="mt-5 grid gap-2 sm:grid-cols-5">
-          {quickStats.map(([label, value]) => (
+          {quickStats.map((stat) => (
             <div
               className="rounded-md border border-slate-200 bg-white/45 px-3 py-2"
-              key={label}
+              key={stat.label}
             >
               <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
-                {label}
+                {stat.label}
               </p>
               <p className="mt-1 text-2xl font-semibold text-slate-950">
-                {value}
+                {stat.value}
               </p>
             </div>
           ))}
@@ -135,12 +158,6 @@ export default async function DashboardPage() {
               Create charter business
             </Link>
           )}
-          <Link
-            className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
-            href="/feed"
-          >
-            Open feed
-          </Link>
           {businessContext && (
             <>
               <Link
@@ -164,6 +181,36 @@ export default async function DashboardPage() {
             </>
           )}
         </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="ledger-card rounded-lg p-4">
+          <p className="ledger-label text-sm font-semibold">Activity feed</p>
+          <h2 className="mt-2 text-xl font-semibold">
+            {discoveryMode ? "Discover captain activity." : "Captain activity."}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            {discoveryMode
+              ? "Follow captains to build a personalized CatchLedger feed."
+              : "Published proof and posts from captains you follow."}
+          </p>
+        </div>
+        <FeedLayout
+          discoveryMode={discoveryMode}
+          followedCaptainIds={followedCaptainIds}
+          posts={posts}
+          profile={{
+            bio: profileSummary,
+            displayName: getProfileDisplayName(profile, user),
+            email: user.email ?? user.id,
+            homePort: profile?.home_port ?? null,
+            photoUrl: profilePhotoSignedUrl,
+            publicProfileHref: businessContext ? `/captains/${user.id}` : null,
+            username: profile?.username ?? null,
+          }}
+          stats={quickStats}
+          userId={user.id}
+        />
       </section>
 
       <section className="ledger-card rounded-lg p-4">

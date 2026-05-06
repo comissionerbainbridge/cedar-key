@@ -1,146 +1,150 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import Link from "next/link";
 import { FollowButton } from "@/components/social/follow-button";
 import { PublishedPostCard } from "@/components/social/published-post-card";
 import type { PublishedPostWithRelations } from "@/lib/services/published-post-service";
 
+type HomeStat = {
+  label: string;
+  value: number;
+};
+
+type HomeProfile = {
+  bio: string;
+  displayName: string;
+  email: string;
+  homePort: null | string;
+  photoUrl: null | string;
+  publicProfileHref: null | string;
+  username: null | string;
+};
+
 type FeedLayoutProps = {
   discoveryMode: boolean;
   followedCaptainIds: string[];
   posts: PublishedPostWithRelations[];
+  profile: HomeProfile;
+  stats: HomeStat[];
   userId: string;
 };
 
-function captainName(post: PublishedPostWithRelations) {
-  return (
-    post.captain.business_name ||
-    post.captain.captain_name ||
-    "CatchLedger captain"
-  );
-}
-
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(date));
-}
+const badgePlaceholders = [
+  "First catch",
+  "Ledger builder",
+  "Crew favorite",
+];
 
 export function FeedLayout({
   discoveryMode,
   followedCaptainIds,
   posts,
+  profile,
+  stats,
   userId,
 }: FeedLayoutProps) {
-  const followedSet = useMemo(
-    () => new Set(followedCaptainIds),
-    [followedCaptainIds],
-  );
-  const [activePostId, setActivePostId] = useState(posts[0]?.id ?? "");
-  const activePost = posts.find((post) => post.id === activePostId) ?? posts[0];
+  const followedSet = new Set(followedCaptainIds);
+  const profileInitials = profile.displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "CL";
 
   return (
-    <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <section className="grid gap-4 lg:grid-cols-[minmax(17rem,0.8fr)_minmax(0,2fr)]">
       <aside className="ledger-card rounded-lg p-4 lg:sticky lg:top-4 lg:self-start">
-        {activePost ? (
+        <p className="ledger-label text-sm font-semibold">Your profile</p>
+        <div className="mt-4 flex items-center gap-3">
+          {profile.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              alt={profile.displayName}
+              className="h-16 w-16 rounded-md bg-slate-100 object-cover"
+              src={profile.photoUrl}
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-md bg-[#efe2c6] text-lg font-bold text-slate-600">
+              {profileInitials}
+            </div>
+          )}
           <div>
-            <p className="ledger-label text-sm font-semibold">Active post</p>
-            <div className="mt-4 flex items-center gap-3">
-              {activePost.captain.profile_photo_signed_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  alt={captainName(activePost)}
-                  className="h-14 w-14 rounded-md bg-slate-100 object-cover"
-                  src={activePost.captain.profile_photo_signed_url}
-                />
-              ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#efe2c6] text-sm font-bold text-slate-600">
-                  CL
-                </div>
-              )}
-              <div>
-                <h2 className="text-xl font-semibold">
-                  {captainName(activePost)}
-                </h2>
-                <p className="text-sm text-slate-600">
-                  {activePost.captain.home_port || "Home port not listed"}
-                </p>
-              </div>
-            </div>
-
-            <dl className="mt-5 grid gap-3 text-sm">
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <dt className="font-semibold text-slate-950">Region or city</dt>
-                <dd className="mt-1 text-slate-600">
-                  {activePost.trip?.launch_location ||
-                    activePost.captain.home_port ||
-                    "Not listed"}
-                </dd>
-              </div>
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <dt className="font-semibold text-slate-950">Trip</dt>
-                <dd className="mt-1 text-slate-600">
-                  {activePost.trip
-                    ? `${formatDate(activePost.trip.trip_date)} - ${
-                        activePost.trip.trip_type
-                      }`
-                    : "No trip attached"}
-                </dd>
-              </div>
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <dt className="font-semibold text-slate-950">Species</dt>
-                <dd className="mt-1 text-slate-600">
-                  {activePost.trip?.actual_species || "Not listed"}
-                </dd>
-              </div>
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <dt className="font-semibold text-slate-950">Vessel</dt>
-                <dd className="mt-1 text-slate-600">
-                  Vessel details are not attached to this post yet.
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {discoveryMode && activePost.user_id !== userId && (
-                <FollowButton
-                  captainId={activePost.user_id}
-                  isFollowing={followedSet.has(activePost.user_id)}
-                  isOwnProfile={false}
-                  signedIn
-                />
-              )}
-              {activePost.captain.booking_url && (
-                <Link
-                  className="btn-primary-ledger flex h-10 items-center rounded-md px-4 text-sm font-semibold"
-                  href={activePost.captain.booking_url}
-                >
-                  Book
-                </Link>
-              )}
-              <Link
-                className="btn-secondary-ledger flex h-10 items-center rounded-md px-4 text-sm font-semibold"
-                href={`/captains/${activePost.user_id}`}
-              >
-                Profile
-              </Link>
-            </div>
+            <h2 className="text-xl font-semibold">{profile.displayName}</h2>
+            <p className="text-sm text-slate-600">
+              {profile.username ? `@${profile.username}` : profile.email}
+            </p>
+            <p className="text-sm text-slate-600">
+              {profile.homePort || "Home port not listed"}
+            </p>
           </div>
-        ) : (
-          <p className="text-sm text-slate-600">Hover a post to see details.</p>
-        )}
+        </div>
+
+        <p className="mt-4 text-sm leading-6 text-slate-600">{profile.bio}</p>
+
+        <dl className="mt-5 grid grid-cols-2 gap-2 text-sm">
+          {stats.map((stat) => (
+            <div
+              className="rounded-md border border-slate-200 bg-white/50 p-3"
+              key={stat.label}
+            >
+              <dt className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
+                {stat.label}
+              </dt>
+              <dd className="mt-1 text-2xl font-semibold text-slate-950">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-5 border-t border-slate-200 pt-4">
+          <p className="font-semibold text-slate-950">Badges</p>
+          <div className="mt-3 grid gap-2">
+            {badgePlaceholders.map((badge) => (
+              <div
+                className="rounded-md border border-dashed border-[#c8922e]/60 bg-white/40 px-3 py-2 text-sm"
+                key={badge}
+              >
+                <p className="font-semibold text-slate-800">{badge}</p>
+                <p className="text-xs text-slate-500">Coming soon</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2 border-t border-slate-200 pt-4">
+          <Link
+            className="btn-primary-ledger flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold"
+            href="/settings"
+          >
+            Edit profile and photo
+          </Link>
+          <Link
+            className="btn-secondary-ledger flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold"
+            href="/proof-library"
+          >
+            Manage trip media
+          </Link>
+          {profile.publicProfileHref && (
+            <Link
+              className="btn-secondary-ledger flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold"
+              href={profile.publicProfileHref}
+            >
+              View public profile
+            </Link>
+          )}
+        </div>
       </aside>
 
       <div className="grid gap-4">
-        {posts.map((post) => (
-          <div
-            key={post.id}
-            onFocus={() => setActivePostId(post.id)}
-            onMouseEnter={() => setActivePostId(post.id)}
-          >
+        {posts.length === 0 ? (
+          <section className="ledger-card rounded-lg border-dashed p-6 text-center">
+            <h2 className="text-xl font-semibold">No published posts yet.</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Published captain activity will appear here once drafts are shared
+              to CatchLedger.
+            </p>
+          </section>
+        ) : (
+          posts.map((post) => (
             <PublishedPostCard
               followAction={
                 discoveryMode && post.user_id !== userId ? (
@@ -152,10 +156,11 @@ export function FeedLayout({
                   />
                 ) : undefined
               }
+              key={post.id}
               post={post}
             />
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </section>
   );

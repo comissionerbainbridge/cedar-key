@@ -53,10 +53,7 @@ export async function AppShell({
           </div>
           <nav className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.08em] text-[#f8f3e8]">
             <Link className="transition hover:text-[#f0b429]" href="/dashboard">
-              Dashboard
-            </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/feed">
-              Feed
+              Home
             </Link>
             {businessContext && (
               <>

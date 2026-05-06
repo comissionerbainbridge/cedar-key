@@ -54,6 +54,10 @@ const steps = [
 ];
 
 function CtaButtons() {
+  const marketingVideoUrl =
+    process.env.NEXT_PUBLIC_MARKETING_VIDEO_URL ||
+    "/media/catchledger-mike.mp4";
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <Link
@@ -62,7 +66,7 @@ function CtaButtons() {
       >
         Start Free
       </Link>
-      <MarketingVideoButton videoUrl={process.env.NEXT_PUBLIC_MARKETING_VIDEO_URL} />
+      <MarketingVideoButton videoUrl={marketingVideoUrl} />
     </div>
   );
 }

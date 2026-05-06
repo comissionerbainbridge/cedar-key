@@ -5,6 +5,7 @@ import { useActionState, useMemo, useState } from "react";
 import type { BookingFormState } from "@/lib/bookings/actions";
 import type {
   Booking,
+  BookingWindow,
   BookingCalendarDay,
   TripOffering,
 } from "@/lib/services/booking-service";
@@ -34,6 +35,31 @@ function formatTime(value: string) {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(value));
+}
+
+function formatClock(value: string) {
+  if (value.includes("T")) return formatTime(value);
+
+  return new Intl.DateTimeFormat("en", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(`2000-01-01T${value.slice(0, 5)}:00`));
+}
+
+function addMonths(value: string, offset: number) {
+  const [year, monthIndex] = value.split("-").map(Number);
+  const date = new Date(year, monthIndex - 1 + offset, 1);
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function currentMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function weekdayLabel(value: number) {
+  return weekdays[value] ?? "Weekly";
 }
 
 function FormMessage({ state }: Readonly<{ state: BookingFormState }>) {
@@ -237,6 +263,10 @@ function DayActionModal({
   dateWindowAction,
   dateWindowPending,
   dateWindowState,
+  deactivateBookingBlockoffAction,
+  deactivateBookingDateWindowAction,
+  deactivateBookingWindowAction,
+  deactivateTripOfferingAction,
   offeringAction,
   offeringPending,
   offeringState,
@@ -247,6 +277,7 @@ function DayActionModal({
   updateBookingStatusAction,
   windowAction,
   windowPending,
+  windows,
   windowState,
 }: Readonly<{
   blockoffAction: (payload: FormData) => void;
@@ -255,6 +286,10 @@ function DayActionModal({
   dateWindowAction: (payload: FormData) => void;
   dateWindowPending: boolean;
   dateWindowState: BookingFormState;
+  deactivateBookingBlockoffAction: (formData: FormData) => Promise<void>;
+  deactivateBookingDateWindowAction: (formData: FormData) => Promise<void>;
+  deactivateBookingWindowAction: (formData: FormData) => Promise<void>;
+  deactivateTripOfferingAction: (formData: FormData) => Promise<void>;
   offeringAction: (payload: FormData) => void;
   offeringPending: boolean;
   offeringState: BookingFormState;
@@ -265,15 +300,19 @@ function DayActionModal({
   updateBookingStatusAction: (formData: FormData) => Promise<void>;
   windowAction: (payload: FormData) => void;
   windowPending: boolean;
+  windows: BookingWindow[];
   windowState: BookingFormState;
 }>) {
   const selectedWeekday = new Date(`${selectedDay.date}T00:00:00`).getDay();
+  const weekdayWindows = windows.filter(
+    (window) => window.active && window.weekday === selectedWeekday,
+  );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/45 px-3 py-6 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/45 px-3 py-4 backdrop-blur-sm">
       <div
         aria-modal="true"
-        className="ledger-card w-full max-w-3xl rounded-lg p-4 shadow-2xl sm:p-5"
+        className="ledger-card w-full max-w-5xl rounded-lg p-4 shadow-2xl sm:p-5"
         role="dialog"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#cdbb9a] pb-3">
@@ -406,6 +445,37 @@ function DayActionModal({
                   {windowPending ? "Saving..." : "Add recurring availability"}
                 </button>
               </form>
+              <div className="mt-3 grid gap-2 border-t border-slate-200 pt-3">
+                {weekdayWindows.length === 0 ? (
+                  <p className="text-sm text-slate-600">
+                    No active recurring windows for {weekdayLabel(selectedWeekday)}.
+                  </p>
+                ) : (
+                  weekdayWindows.map((window) => (
+                    <div
+                      className="flex items-center justify-between gap-3 rounded-md border border-cyan-200 bg-cyan-50 p-2 text-sm text-cyan-950"
+                      key={window.id}
+                    >
+                      <div>
+                        <p className="font-semibold">
+                          {weekdayLabel(window.weekday)} {formatClock(window.start_time)}
+                          {window.end_time ? ` - ${formatClock(window.end_time)}` : ""}
+                        </p>
+                        <p className="text-xs">
+                          {window.trip_offerings?.title ?? "Recurring availability"}
+                          {window.label ? ` - ${window.label}` : ""}
+                        </p>
+                      </div>
+                      <form action={deactivateBookingWindowAction}>
+                        <input name="booking_window_id" type="hidden" value={window.id} />
+                        <button className="h-8 rounded-md border border-cyan-300 bg-white px-2 text-xs font-bold uppercase tracking-[0.08em] text-cyan-800 transition hover:border-red-300 hover:text-red-700">
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  ))
+                )}
+              </div>
             </details>
           </section>
 
@@ -422,14 +492,22 @@ function DayActionModal({
                 ) : (
                   offerings.map((offering) => (
                     <div
-                      className="rounded-md border border-slate-200 bg-white p-2 text-sm"
+                      className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-2 text-sm"
                       key={offering.id}
                     >
-                      <p className="font-semibold">{offering.title}</p>
-                      <p className="text-xs text-slate-600">
-                        {offering.duration_minutes} minutes
-                        {offering.max_guests ? ` - ${offering.max_guests} guests` : ""}
-                      </p>
+                      <div>
+                        <p className="font-semibold">{offering.title}</p>
+                        <p className="text-xs text-slate-600">
+                          {offering.duration_minutes} minutes
+                          {offering.max_guests ? ` - ${offering.max_guests} guests` : ""}
+                        </p>
+                      </div>
+                      <form action={deactivateTripOfferingAction}>
+                        <input name="trip_offering_id" type="hidden" value={offering.id} />
+                        <button className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-bold uppercase tracking-[0.08em] text-slate-700 transition hover:border-red-300 hover:text-red-700">
+                          Delete
+                        </button>
+                      </form>
                     </div>
                   ))
                 )}
@@ -471,15 +549,46 @@ function DayActionModal({
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {selectedDay.slots.map((slot) => (
               <div
-                className="rounded-md border border-emerald-200 bg-emerald-50 p-2 text-sm text-emerald-900"
-                key={`${slot.start}-${slot.tripOfferingId}`}
+                className={`rounded-md border p-2 text-sm ${
+                  slot.sourceType === "date_window"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                    : "border-cyan-200 bg-cyan-50 text-cyan-950"
+                }`}
+                key={`${slot.sourceType}-${slot.sourceId}-${slot.start}`}
               >
-                <p className="font-semibold">
-                  {formatTime(slot.start)} - {slot.tripOfferingTitle}
-                </p>
-                <p className="text-xs">
-                  {slot.available ? "Published availability" : slot.reason}
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {formatTime(slot.start)} - {slot.tripOfferingTitle}
+                    </p>
+                    <p className="text-xs">
+                      {slot.sourceType === "date_window"
+                        ? "One-time availability"
+                        : "Recurring weekly availability"}
+                      {!slot.available ? ` - ${slot.reason}` : ""}
+                    </p>
+                  </div>
+                  <form
+                    action={
+                      slot.sourceType === "date_window"
+                        ? deactivateBookingDateWindowAction
+                        : deactivateBookingWindowAction
+                    }
+                  >
+                    <input
+                      name={
+                        slot.sourceType === "date_window"
+                          ? "booking_date_window_id"
+                          : "booking_window_id"
+                      }
+                      type="hidden"
+                      value={slot.sourceId}
+                    />
+                    <button className="h-8 rounded-md border border-white/70 bg-white px-2 text-xs font-bold uppercase tracking-[0.08em] transition hover:border-red-300 hover:text-red-700">
+                      Delete
+                    </button>
+                  </form>
+                </div>
               </div>
             ))}
             {selectedDay.blockoffs.map((blockoff) => (
@@ -487,10 +596,22 @@ function DayActionModal({
                 className="rounded-md border border-slate-300 bg-slate-100 p-2 text-sm text-slate-700"
                 key={blockoff.id}
               >
-                <p className="font-semibold">
-                  {formatTime(blockoff.starts_at)} - {formatTime(blockoff.ends_at)}
-                </p>
-                <p className="text-xs">{blockoff.reason || "Unavailable"}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {formatTime(blockoff.starts_at)} - {formatTime(blockoff.ends_at)}
+                    </p>
+                    <p className="text-xs">
+                      Block-off{blockoff.reason ? ` - ${blockoff.reason}` : ""}
+                    </p>
+                  </div>
+                  <form action={deactivateBookingBlockoffAction}>
+                    <input name="booking_blockoff_id" type="hidden" value={blockoff.id} />
+                    <button className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-bold uppercase tracking-[0.08em] text-slate-700 transition hover:border-red-300 hover:text-red-700">
+                      Delete
+                    </button>
+                  </form>
+                </div>
               </div>
             ))}
           </div>
@@ -518,12 +639,17 @@ export function BookingManagement({
   createBookingDateWindowAction,
   createBookingWindowAction,
   createTripOfferingAction,
+  deactivateBookingBlockoffAction,
+  deactivateBookingDateWindowAction,
+  deactivateBookingWindowAction,
+  deactivateTripOfferingAction,
   month,
   offerings,
   publicBookingHref,
   startBookingTripAction,
   stationName,
   updateBookingStatusAction,
+  windows,
 }: Readonly<{
   bookings: Booking[];
   calendarDays: BookingCalendarDay[];
@@ -543,12 +669,17 @@ export function BookingManagement({
     previousState: BookingFormState,
     formData: FormData,
   ) => Promise<BookingFormState>;
+  deactivateBookingBlockoffAction: (formData: FormData) => Promise<void>;
+  deactivateBookingDateWindowAction: (formData: FormData) => Promise<void>;
+  deactivateBookingWindowAction: (formData: FormData) => Promise<void>;
+  deactivateTripOfferingAction: (formData: FormData) => Promise<void>;
   month: string;
   offerings: TripOffering[];
   publicBookingHref: string;
   startBookingTripAction: (formData: FormData) => Promise<void>;
   stationName: string | null;
   updateBookingStatusAction: (formData: FormData) => Promise<void>;
+  windows: BookingWindow[];
 }>) {
   const [offeringState, offeringAction, offeringPending] = useActionState(
     createTripOfferingAction,
@@ -585,6 +716,13 @@ export function BookingManagement({
   const leadingBlankCount = calendarDays[0]
     ? new Date(`${calendarDays[0].date}T00:00:00`).getDay()
     : 0;
+  const previousMonth = addMonths(month, -1);
+  const nextMonth = addMonths(month, 1);
+  const todayMonth = currentMonth();
+  const selectDate = (date: string) => {
+    window.scrollTo({ top: 0 });
+    setSelectedDate(date);
+  };
 
   return (
     <div className="space-y-4">
@@ -602,6 +740,24 @@ export function BookingManagement({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
+              href={`/calendar?month=${previousMonth}`}
+            >
+              Previous
+            </Link>
+            <Link
+              className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
+              href={`/calendar?month=${todayMonth}`}
+            >
+              Today
+            </Link>
+            <Link
+              className="inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-[#d97941] hover:text-[#9f4e24]"
+              href={`/calendar?month=${nextMonth}`}
+            >
+              Next
+            </Link>
             <Link
               className="btn-primary-ledger inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold"
               href={publicBookingHref}
@@ -646,7 +802,7 @@ export function BookingManagement({
             <CalendarDay
               day={day}
               key={day.date}
-              onSelect={() => setSelectedDate(day.date)}
+              onSelect={() => selectDate(day.date)}
               showMoon={showMoon}
               showOperability={showOperability}
               showSun={showSun}
@@ -681,6 +837,10 @@ export function BookingManagement({
           dateWindowAction={dateWindowAction}
           dateWindowPending={dateWindowPending}
           dateWindowState={dateWindowState}
+          deactivateBookingBlockoffAction={deactivateBookingBlockoffAction}
+          deactivateBookingDateWindowAction={deactivateBookingDateWindowAction}
+          deactivateBookingWindowAction={deactivateBookingWindowAction}
+          deactivateTripOfferingAction={deactivateTripOfferingAction}
           offeringAction={offeringAction}
           offeringPending={offeringPending}
           offeringState={offeringState}
@@ -691,6 +851,7 @@ export function BookingManagement({
           updateBookingStatusAction={updateBookingStatusAction}
           windowAction={windowAction}
           windowPending={windowPending}
+          windows={windows}
           windowState={windowState}
         />
       )}

@@ -5,6 +5,10 @@ import {
   createBookingDateWindowAction,
   createBookingWindowAction,
   createTripOfferingAction,
+  deactivateBookingBlockoffAction,
+  deactivateBookingDateWindowAction,
+  deactivateBookingWindowAction,
+  deactivateTripOfferingAction,
   startBookingTripAction,
   updateBookingStatusAction,
 } from "@/lib/bookings/actions";
@@ -74,12 +78,17 @@ export default async function CalendarPage({
         createBookingDateWindowAction={createBookingDateWindowAction}
         createBookingWindowAction={createBookingWindowAction}
         createTripOfferingAction={createTripOfferingAction}
+        deactivateBookingBlockoffAction={deactivateBookingBlockoffAction}
+        deactivateBookingDateWindowAction={deactivateBookingDateWindowAction}
+        deactivateBookingWindowAction={deactivateBookingWindowAction}
+        deactivateTripOfferingAction={deactivateTripOfferingAction}
         month={month}
         offerings={calendar.offerings}
         publicBookingHref={`/book/${businessContext.business.slug}`}
         startBookingTripAction={startBookingTripAction}
         stationName={calendar.station?.station_name ?? null}
         updateBookingStatusAction={updateBookingStatusAction}
+        windows={calendar.windows}
       />
     </div>
   );

@@ -60,6 +60,8 @@ export type AvailabilitySlot = {
   date: string;
   end: string;
   reason?: string;
+  sourceId: string;
+  sourceType: "date_window" | "recurring_window";
   start: string;
   tideContext: TideWatcherDay;
   tripOfferingId: string;
@@ -223,6 +225,7 @@ export async function getTripOfferings(supabase: Client, businessId: string) {
     .from("trip_offerings")
     .select("*")
     .eq("business_id", businessId)
+    .eq("active", true)
     .order("created_at", { ascending: true });
 
   const fallback = throwOrEmpty(error, [] as TripOffering[]);
@@ -235,6 +238,7 @@ export async function getBookingWindows(supabase: Client, businessId: string) {
     .from("booking_windows")
     .select("*, trip_offerings(title, duration_minutes)")
     .eq("business_id", businessId)
+    .eq("active", true)
     .order("weekday", { ascending: true })
     .order("start_time", { ascending: true });
 
@@ -452,6 +456,8 @@ export function buildCalendarDays({
             : conflictBlockoff
               ? conflictBlockoff.reason || "Blocked"
               : undefined,
+          sourceId: window.id,
+          sourceType: "recurring_window" as const,
           start: start.toISOString(),
           tideContext,
           tripOfferingId: offering.id,
@@ -484,6 +490,8 @@ export function buildCalendarDays({
             : conflictBlockoff
               ? conflictBlockoff.reason || "Blocked"
               : undefined,
+          sourceId: window.id,
+          sourceType: "date_window" as const,
           start: start.toISOString(),
           tideContext,
           tripOfferingId: offering.id,
@@ -612,6 +620,78 @@ export async function createBookingRequest(
   const { data, error } = await supabase
     .from("bookings")
     .insert(booking)
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateTripOffering(
+  supabase: Client,
+  businessId: string,
+  offeringId: string,
+  update: Database["public"]["Tables"]["trip_offerings"]["Update"],
+) {
+  const { data, error } = await supabase
+    .from("trip_offerings")
+    .update(update)
+    .eq("business_id", businessId)
+    .eq("id", offeringId)
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateBookingWindow(
+  supabase: Client,
+  businessId: string,
+  windowId: string,
+  update: Database["public"]["Tables"]["booking_windows"]["Update"],
+) {
+  const { data, error } = await supabase
+    .from("booking_windows")
+    .update(update)
+    .eq("business_id", businessId)
+    .eq("id", windowId)
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateBookingDateWindow(
+  supabase: Client,
+  businessId: string,
+  windowId: string,
+  update: Database["public"]["Tables"]["booking_date_windows"]["Update"],
+) {
+  const { data, error } = await supabase
+    .from("booking_date_windows")
+    .update(update)
+    .eq("business_id", businessId)
+    .eq("id", windowId)
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateBookingBlockoff(
+  supabase: Client,
+  businessId: string,
+  blockoffId: string,
+  update: Database["public"]["Tables"]["booking_blockoffs"]["Update"],
+) {
+  const { data, error } = await supabase
+    .from("booking_blockoffs")
+    .update(update)
+    .eq("business_id", businessId)
+    .eq("id", blockoffId)
     .select("*")
     .single();
 

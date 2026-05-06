@@ -17,7 +17,11 @@ import {
   tideSnapshot,
   type BookingStatus,
   updateBooking,
+  updateBookingBlockoff,
+  updateBookingDateWindow,
+  updateBookingWindow,
   updateBookingStatus,
+  updateTripOffering,
 } from "@/lib/services/booking-service";
 import {
   assignOwnedRecordToBusiness,
@@ -83,6 +87,17 @@ function localDateTime(date: string, time: string) {
 
 function addMinutes(date: Date, minutes: number) {
   return new Date(date.getTime() + minutes * 60 * 1000);
+}
+
+function requireId(formData: FormData, key: string) {
+  const value = text(formData, key);
+  if (!value) throw new Error(`${key.replaceAll("_", " ")} is required.`);
+  return value;
+}
+
+function revalidateBookingSurfaces(businessSlug?: string | null) {
+  revalidatePath("/calendar");
+  if (businessSlug) revalidatePath(`/book/${businessSlug}`);
 }
 
 async function requireBusiness() {
@@ -230,7 +245,7 @@ export async function createTripOfferingAction(
       title,
     });
 
-    revalidatePath("/calendar");
+    revalidateBookingSurfaces(businessContext.business.slug);
     return { message: "Trip offering added." };
   } catch (error) {
     return {
@@ -262,7 +277,7 @@ export async function createBookingWindowAction(
       weekday: positiveInteger(formData, "weekday", 1) - 1,
     });
 
-    revalidatePath("/calendar");
+    revalidateBookingSurfaces(businessContext.business.slug);
     return { message: "Availability window added." };
   } catch (error) {
     return {
@@ -312,7 +327,7 @@ export async function createBookingDateWindowAction(
       trip_offering_id: offeringId,
     });
 
-    revalidatePath("/calendar");
+    revalidateBookingSurfaces(businessContext.business.slug);
     return { message: "One-time availability published." };
   } catch (error) {
     return {
@@ -350,13 +365,57 @@ export async function createBookingBlockoffAction(
       vessel_id: null,
     });
 
-    revalidatePath("/calendar");
+    revalidateBookingSurfaces(businessContext.business.slug);
     return { message: "Blocked window added." };
   } catch (error) {
     return {
       error: error instanceof Error ? error.message : "Unable to add block-off.",
     };
   }
+}
+
+export async function deactivateTripOfferingAction(formData: FormData) {
+  const offeringId = requireId(formData, "trip_offering_id");
+  const { businessContext, supabase } = await requireBusiness();
+
+  await updateTripOffering(supabase, businessContext.business.id, offeringId, {
+    active: false,
+  });
+
+  revalidateBookingSurfaces(businessContext.business.slug);
+}
+
+export async function deactivateBookingWindowAction(formData: FormData) {
+  const windowId = requireId(formData, "booking_window_id");
+  const { businessContext, supabase } = await requireBusiness();
+
+  await updateBookingWindow(supabase, businessContext.business.id, windowId, {
+    active: false,
+  });
+
+  revalidateBookingSurfaces(businessContext.business.slug);
+}
+
+export async function deactivateBookingDateWindowAction(formData: FormData) {
+  const windowId = requireId(formData, "booking_date_window_id");
+  const { businessContext, supabase } = await requireBusiness();
+
+  await updateBookingDateWindow(supabase, businessContext.business.id, windowId, {
+    active: false,
+  });
+
+  revalidateBookingSurfaces(businessContext.business.slug);
+}
+
+export async function deactivateBookingBlockoffAction(formData: FormData) {
+  const blockoffId = requireId(formData, "booking_blockoff_id");
+  const { businessContext, supabase } = await requireBusiness();
+
+  await updateBookingBlockoff(supabase, businessContext.business.id, blockoffId, {
+    active: false,
+  });
+
+  revalidateBookingSurfaces(businessContext.business.slug);
 }
 
 export async function requestBookingAction(

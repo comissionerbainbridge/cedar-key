@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
-import { OnboardingForm } from "@/components/onboarding/onboarding-form";
-import { completeOnboarding } from "@/lib/onboarding/actions";
-import { getProfile } from "@/lib/services/profile-service";
+import { AnglerOnboardingForm } from "@/components/onboarding/angler-onboarding-form";
+import { completeAnglerOnboarding } from "@/lib/onboarding/actions";
 import { isOnboardingComplete } from "@/lib/services/onboarding-service";
-import { getFirstActiveVessel } from "@/lib/services/vessel-service";
+import { getProfile } from "@/lib/services/profile-service";
+import {
+  getActiveRegions,
+  getActiveSpecies,
+} from "@/lib/services/taxonomy-service";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function OnboardingPage() {
@@ -29,30 +32,39 @@ export default async function OnboardingPage() {
     redirect("/dashboard");
   }
 
-  const [profile, vessel] = await Promise.all([
+  const [profile, regions, species] = await Promise.all([
     getProfile(supabase, user.id),
-    getFirstActiveVessel(supabase, user.id),
+    getActiveRegions(supabase),
+    getActiveSpecies(supabase),
   ]);
+  const metadataUsername =
+    typeof user.user_metadata?.username === "string"
+      ? user.user_metadata.username
+      : "";
 
   return (
     <main className="app-background px-4 py-6 text-slate-950">
       <div className="app-content mx-auto w-full max-w-3xl">
-        <section className="page-hero mb-6">
+        <section className="ledger-card mb-6 rounded-lg p-5">
           <p className="ledger-label text-sm font-semibold">
             CatchLedger setup
           </p>
           <h1 className="mt-3 text-3xl font-semibold">
-            Set up your captain workspace.
+            Set up your Angler profile.
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            This gives CatchLedger enough context to write useful trip proof and
-            attach new trips to your first vessel.
+            Every CatchLedger account starts with a simple Angler profile. You
+            can follow regions, save trip memories, and upgrade to a charter
+            business workspace when you are ready.
           </p>
         </section>
-        <OnboardingForm
-          action={completeOnboarding}
+        <AnglerOnboardingForm
+          action={completeAnglerOnboarding}
           profile={profile}
-          vessel={vessel}
+          regions={regions}
+          species={species}
+          userEmail={user.email ?? null}
+          userMetadataUsername={metadataUsername}
         />
       </div>
     </main>

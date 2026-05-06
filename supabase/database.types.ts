@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -14,6 +14,501 @@ export type Database = {
   }
   public: {
     Tables: {
+      badges: {
+        Row: {
+          active: boolean
+          badge_type: Database["public"]["Enums"]["badge_type"]
+          created_at: string
+          criteria_json: Json | null
+          description: string
+          id: string
+          name: string
+          region_id: string | null
+          slug: string
+          species_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          badge_type: Database["public"]["Enums"]["badge_type"]
+          created_at?: string
+          criteria_json?: Json | null
+          description: string
+          id?: string
+          name: string
+          region_id?: string | null
+          slug: string
+          species_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          badge_type?: Database["public"]["Enums"]["badge_type"]
+          created_at?: string
+          criteria_json?: Json | null
+          description?: string
+          id?: string
+          name?: string
+          region_id?: string | null
+          slug?: string
+          species_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "badges_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "badges_species_id_fkey"
+            columns: ["species_id"]
+            isOneToOne: false
+            referencedRelation: "species"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_windows: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          id: string
+          start_time: string
+          trip_offering_id: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          id?: string
+          start_time: string
+          trip_offering_id: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          id?: string
+          start_time?: string
+          trip_offering_id?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_windows_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_windows_trip_offering_id_fkey"
+            columns: ["trip_offering_id"]
+            isOneToOne: false
+            referencedRelation: "trip_offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          assigned_captain_profile_id: string | null
+          assigned_vessel_id: string | null
+          business_id: string
+          captain_notes: string | null
+          created_at: string
+          customer_email: string
+          customer_id: string | null
+          customer_name: string
+          customer_notes: string | null
+          customer_phone: string | null
+          id: string
+          party_size: number
+          scheduled_end: string
+          scheduled_start: string
+          status: Database["public"]["Enums"]["booking_status"]
+          trip_offering_id: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_captain_profile_id?: string | null
+          assigned_vessel_id?: string | null
+          business_id: string
+          captain_notes?: string | null
+          created_at?: string
+          customer_email: string
+          customer_id?: string | null
+          customer_name: string
+          customer_notes?: string | null
+          customer_phone?: string | null
+          id?: string
+          party_size: number
+          scheduled_end: string
+          scheduled_start: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          trip_offering_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_captain_profile_id?: string | null
+          assigned_vessel_id?: string | null
+          business_id?: string
+          captain_notes?: string | null
+          created_at?: string
+          customer_email?: string
+          customer_id?: string | null
+          customer_name?: string
+          customer_notes?: string | null
+          customer_phone?: string | null
+          id?: string
+          party_size?: number
+          scheduled_end?: string
+          scheduled_start?: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          trip_offering_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_assigned_captain_profile_id_fkey"
+            columns: ["assigned_captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_assigned_vessel_id_fkey"
+            columns: ["assigned_vessel_id"]
+            isOneToOne: false
+            referencedRelation: "vessels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_trip_offering_id_fkey"
+            columns: ["trip_offering_id"]
+            isOneToOne: false
+            referencedRelation: "trip_offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_captains: {
+        Row: {
+          business_id: string
+          captain_profile_id: string
+          created_at: string
+          id: string
+          primary_captain: boolean
+          status: Database["public"]["Enums"]["business_captain_status"]
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          captain_profile_id: string
+          created_at?: string
+          id?: string
+          primary_captain?: boolean
+          status?: Database["public"]["Enums"]["business_captain_status"]
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          captain_profile_id?: string
+          created_at?: string
+          id?: string
+          primary_captain?: boolean
+          status?: Database["public"]["Enums"]["business_captain_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_captains_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_captains_captain_profile_id_fkey"
+            columns: ["captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_content_profiles: {
+        Row: {
+          brand_personality: string[]
+          business_id: string
+          content_boundaries: string[]
+          content_goals: string[]
+          created_at: string
+          default_call_to_action: string | null
+          default_music_track: string | null
+          id: string
+          music_style: string | null
+          updated_at: string
+          voiceover_tone: string | null
+        }
+        Insert: {
+          brand_personality?: string[]
+          business_id: string
+          content_boundaries?: string[]
+          content_goals?: string[]
+          created_at?: string
+          default_call_to_action?: string | null
+          default_music_track?: string | null
+          id?: string
+          music_style?: string | null
+          updated_at?: string
+          voiceover_tone?: string | null
+        }
+        Update: {
+          brand_personality?: string[]
+          business_id?: string
+          content_boundaries?: string[]
+          content_goals?: string[]
+          created_at?: string
+          default_call_to_action?: string | null
+          default_music_track?: string | null
+          id?: string
+          music_style?: string | null
+          updated_at?: string
+          voiceover_tone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_content_profiles_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_members: {
+        Row: {
+          accepted_at: string | null
+          business_id: string
+          created_at: string
+          id: string
+          invited_at: string | null
+          invited_by_user_id: string | null
+          invited_email: string | null
+          invited_name: string | null
+          invited_phone: string | null
+          removed_at: string | null
+          role: Database["public"]["Enums"]["business_member_role"]
+          status: Database["public"]["Enums"]["business_member_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          business_id: string
+          created_at?: string
+          id?: string
+          invited_at?: string | null
+          invited_by_user_id?: string | null
+          invited_email?: string | null
+          invited_name?: string | null
+          invited_phone?: string | null
+          removed_at?: string | null
+          role: Database["public"]["Enums"]["business_member_role"]
+          status?: Database["public"]["Enums"]["business_member_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          business_id?: string
+          created_at?: string
+          id?: string
+          invited_at?: string | null
+          invited_by_user_id?: string | null
+          invited_email?: string | null
+          invited_name?: string | null
+          invited_phone?: string | null
+          removed_at?: string | null
+          role?: Database["public"]["Enums"]["business_member_role"]
+          status?: Database["public"]["Enums"]["business_member_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_members_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_regions: {
+        Row: {
+          business_id: string
+          created_at: string
+          region_id: string
+          relationship_type: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          region_id: string
+          relationship_type?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          region_id?: string
+          relationship_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_regions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_regions_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      businesses: {
+        Row: {
+          active: boolean
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          email: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_user_id: string
+          phone: string | null
+          primary_region_id: string | null
+          slug: string
+          updated_at: string
+          website_url: string | null
+        }
+        Insert: {
+          active?: boolean
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_user_id: string
+          phone?: string | null
+          primary_region_id?: string | null
+          slug: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          active?: boolean
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_user_id?: string
+          phone?: string | null
+          primary_region_id?: string | null
+          slug?: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "businesses_primary_region_id_fkey"
+            columns: ["primary_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      captain_badges: {
+        Row: {
+          awarded_at: string
+          badge_id: string
+          captain_profile_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          source_record_id: string | null
+        }
+        Insert: {
+          awarded_at?: string
+          badge_id: string
+          captain_profile_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          source_record_id?: string | null
+        }
+        Update: {
+          awarded_at?: string
+          badge_id?: string
+          captain_profile_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          source_record_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "captain_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captain_badges_captain_profile_id_fkey"
+            columns: ["captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       captain_follows: {
         Row: {
           captain_user_id: string
@@ -38,6 +533,11 @@ export type Database = {
       captain_logs: {
         Row: {
           ai_summary: string | null
+          author_role_at_time:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id: string | null
+          business_id: string | null
           created_at: string
           id: string
           text_notes: string | null
@@ -47,6 +547,11 @@ export type Database = {
         }
         Insert: {
           ai_summary?: string | null
+          author_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id?: string | null
+          business_id?: string | null
           created_at?: string
           id?: string
           text_notes?: string | null
@@ -56,6 +561,11 @@ export type Database = {
         }
         Update: {
           ai_summary?: string | null
+          author_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id?: string | null
+          business_id?: string | null
           created_at?: string
           id?: string
           text_notes?: string | null
@@ -65,6 +575,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "captain_logs_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "captain_logs_trip_id_user_id_fkey"
             columns: ["trip_id", "user_id"]
             isOneToOne: false
@@ -73,9 +590,47 @@ export type Database = {
           },
         ]
       }
+      captain_profiles: {
+        Row: {
+          bio: string | null
+          created_at: string
+          display_name: string
+          headshot_url: string | null
+          id: string
+          public_visibility: boolean
+          updated_at: string
+          user_id: string
+          years_experience: number | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          headshot_url?: string | null
+          id?: string
+          public_visibility?: boolean
+          updated_at?: string
+          user_id: string
+          years_experience?: number | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          headshot_url?: string | null
+          id?: string
+          public_visibility?: boolean
+          updated_at?: string
+          user_id?: string
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
       catch_entries: {
         Row: {
           bait_used: string | null
+          business_id: string | null
+          captain_profile_id: string | null
           created_at: string
           customer_id: string | null
           estimated_length_inches: number | null
@@ -93,7 +648,9 @@ export type Database = {
           notes: string | null
           photo_ids: string[]
           quantity: number
+          region_id: string | null
           species: string
+          species_id: string | null
           trip_id: string
           updated_at: string
           user_id: string
@@ -101,6 +658,8 @@ export type Database = {
         }
         Insert: {
           bait_used?: string | null
+          business_id?: string | null
+          captain_profile_id?: string | null
           created_at?: string
           customer_id?: string | null
           estimated_length_inches?: number | null
@@ -118,7 +677,9 @@ export type Database = {
           notes?: string | null
           photo_ids?: string[]
           quantity: number
+          region_id?: string | null
           species: string
+          species_id?: string | null
           trip_id: string
           updated_at?: string
           user_id: string
@@ -126,6 +687,8 @@ export type Database = {
         }
         Update: {
           bait_used?: string | null
+          business_id?: string | null
+          captain_profile_id?: string | null
           created_at?: string
           customer_id?: string | null
           estimated_length_inches?: number | null
@@ -143,7 +706,9 @@ export type Database = {
           notes?: string | null
           photo_ids?: string[]
           quantity?: number
+          region_id?: string | null
           species?: string
+          species_id?: string | null
           trip_id?: string
           updated_at?: string
           user_id?: string
@@ -151,11 +716,39 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "catch_entries_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catch_entries_captain_profile_id_fkey"
+            columns: ["captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "catch_entries_customer_owner_fk"
             columns: ["customer_id", "user_id"]
             isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "catch_entries_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catch_entries_species_id_fkey"
+            columns: ["species_id"]
+            isOneToOne: false
+            referencedRelation: "species"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "catch_entries_trip_id_user_id_fkey"
@@ -166,38 +759,254 @@ export type Database = {
           },
         ]
       }
+      content_assets: {
+        Row: {
+          approval_status: Database["public"]["Enums"]["content_asset_approval_status"]
+          business_id: string | null
+          content_type: Database["public"]["Enums"]["content_asset_type"]
+          created_at: string
+          generated_body: string
+          generated_content_id: string | null
+          generated_title: string | null
+          id: string
+          platform_target: Database["public"]["Enums"]["content_asset_platform"]
+          selected_music_style: string | null
+          selected_music_track_id: string | null
+          selected_template: string | null
+          source_booking_id: string | null
+          source_customer_id: string | null
+          source_trip_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          approval_status?: Database["public"]["Enums"]["content_asset_approval_status"]
+          business_id?: string | null
+          content_type: Database["public"]["Enums"]["content_asset_type"]
+          created_at?: string
+          generated_body: string
+          generated_content_id?: string | null
+          generated_title?: string | null
+          id?: string
+          platform_target?: Database["public"]["Enums"]["content_asset_platform"]
+          selected_music_style?: string | null
+          selected_music_track_id?: string | null
+          selected_template?: string | null
+          source_booking_id?: string | null
+          source_customer_id?: string | null
+          source_trip_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approval_status?: Database["public"]["Enums"]["content_asset_approval_status"]
+          business_id?: string | null
+          content_type?: Database["public"]["Enums"]["content_asset_type"]
+          created_at?: string
+          generated_body?: string
+          generated_content_id?: string | null
+          generated_title?: string | null
+          id?: string
+          platform_target?: Database["public"]["Enums"]["content_asset_platform"]
+          selected_music_style?: string | null
+          selected_music_track_id?: string | null
+          selected_template?: string | null
+          source_booking_id?: string | null
+          source_customer_id?: string | null
+          source_trip_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_assets_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_assets_generated_content_id_fkey"
+            columns: ["generated_content_id"]
+            isOneToOne: false
+            referencedRelation: "generated_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_assets_source_booking_id_fkey"
+            columns: ["source_booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_assets_source_customer_id_fkey"
+            columns: ["source_customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_assets_source_trip_id_fkey"
+            columns: ["source_trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
+          business_id: string | null
           created_at: string
+          default_region_id: string | null
           display_name: string
           email: string | null
+          favorite_species_ids: string[]
           id: string
           notes: string | null
           phone: string | null
+          preferred_charter_types: string[]
           updated_at: string
           user_id: string
         }
         Insert: {
+          business_id?: string | null
           created_at?: string
+          default_region_id?: string | null
           display_name: string
           email?: string | null
+          favorite_species_ids?: string[]
           id?: string
           notes?: string | null
           phone?: string | null
+          preferred_charter_types?: string[]
           updated_at?: string
           user_id: string
         }
         Update: {
+          business_id?: string | null
           created_at?: string
+          default_region_id?: string | null
           display_name?: string
           email?: string | null
+          favorite_species_ids?: string[]
           id?: string
           notes?: string | null
           phone?: string | null
+          preferred_charter_types?: string[]
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "customers_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_default_region_id_fkey"
+            columns: ["default_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      directory_listings: {
+        Row: {
+          business_name: string
+          charter_types: Json | null
+          city: string | null
+          claim_status: Database["public"]["Enums"]["directory_claim_status"]
+          claim_verification_notes: string | null
+          claimant_email: string | null
+          claimant_name: string | null
+          claimant_phone: string | null
+          claimant_relationship: string | null
+          claimed_business_id: string | null
+          created_at: string
+          external_place_id: string | null
+          id: string
+          notes: string | null
+          public_email: string | null
+          public_phone: string | null
+          public_website_url: string | null
+          region_id: string | null
+          slug: string
+          source_type: Database["public"]["Enums"]["directory_source_type"]
+          source_url: string | null
+          state: string | null
+          updated_at: string
+          visibility_status: Database["public"]["Enums"]["directory_visibility_status"]
+        }
+        Insert: {
+          business_name: string
+          charter_types?: Json | null
+          city?: string | null
+          claim_status?: Database["public"]["Enums"]["directory_claim_status"]
+          claim_verification_notes?: string | null
+          claimant_email?: string | null
+          claimant_name?: string | null
+          claimant_phone?: string | null
+          claimant_relationship?: string | null
+          claimed_business_id?: string | null
+          created_at?: string
+          external_place_id?: string | null
+          id?: string
+          notes?: string | null
+          public_email?: string | null
+          public_phone?: string | null
+          public_website_url?: string | null
+          region_id?: string | null
+          slug: string
+          source_type?: Database["public"]["Enums"]["directory_source_type"]
+          source_url?: string | null
+          state?: string | null
+          updated_at?: string
+          visibility_status?: Database["public"]["Enums"]["directory_visibility_status"]
+        }
+        Update: {
+          business_name?: string
+          charter_types?: Json | null
+          city?: string | null
+          claim_status?: Database["public"]["Enums"]["directory_claim_status"]
+          claim_verification_notes?: string | null
+          claimant_email?: string | null
+          claimant_name?: string | null
+          claimant_phone?: string | null
+          claimant_relationship?: string | null
+          claimed_business_id?: string | null
+          created_at?: string
+          external_place_id?: string | null
+          id?: string
+          notes?: string | null
+          public_email?: string | null
+          public_phone?: string | null
+          public_website_url?: string | null
+          region_id?: string | null
+          slug?: string
+          source_type?: Database["public"]["Enums"]["directory_source_type"]
+          source_url?: string | null
+          state?: string | null
+          updated_at?: string
+          visibility_status?: Database["public"]["Enums"]["directory_visibility_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "directory_listings_claimed_business_id_fkey"
+            columns: ["claimed_business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "directory_listings_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       field_test_episodes: {
         Row: {
@@ -359,6 +1168,7 @@ export type Database = {
       generated_content: {
         Row: {
           body: string
+          business_id: string | null
           content_type: Database["public"]["Enums"]["content_type"]
           copied_at: string | null
           created_at: string
@@ -376,6 +1186,7 @@ export type Database = {
         }
         Insert: {
           body: string
+          business_id?: string | null
           content_type: Database["public"]["Enums"]["content_type"]
           copied_at?: string | null
           created_at?: string
@@ -393,6 +1204,7 @@ export type Database = {
         }
         Update: {
           body?: string
+          business_id?: string | null
           content_type?: Database["public"]["Enums"]["content_type"]
           copied_at?: string | null
           created_at?: string
@@ -409,6 +1221,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "generated_content_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "generated_content_customer_id_user_id_fkey"
             columns: ["customer_id", "user_id"]
@@ -487,6 +1306,7 @@ export type Database = {
       }
       media_assets: {
         Row: {
+          business_id: string | null
           content_type: string | null
           created_at: string
           duration_seconds: number | null
@@ -494,17 +1314,25 @@ export type Database = {
           id: string
           is_best_shot: boolean
           is_hero: boolean
+          marketing_approved: boolean
           media_type: Database["public"]["Enums"]["media_type"]
           original_filename: string
+          privacy_warning: string | null
           size_bytes: number | null
           storage_bucket: string
           storage_path: string
+          suggested_for_content: boolean
           trip_id: string
           updated_at: string
+          uploaded_by_role_at_time:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          uploaded_by_user_id: string | null
           user_id: string
           width: number | null
         }
         Insert: {
+          business_id?: string | null
           content_type?: string | null
           created_at?: string
           duration_seconds?: number | null
@@ -512,17 +1340,25 @@ export type Database = {
           id?: string
           is_best_shot?: boolean
           is_hero?: boolean
+          marketing_approved?: boolean
           media_type: Database["public"]["Enums"]["media_type"]
           original_filename: string
+          privacy_warning?: string | null
           size_bytes?: number | null
           storage_bucket?: string
           storage_path: string
+          suggested_for_content?: boolean
           trip_id: string
           updated_at?: string
+          uploaded_by_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          uploaded_by_user_id?: string | null
           user_id: string
           width?: number | null
         }
         Update: {
+          business_id?: string | null
           content_type?: string | null
           created_at?: string
           duration_seconds?: number | null
@@ -530,17 +1366,31 @@ export type Database = {
           id?: string
           is_best_shot?: boolean
           is_hero?: boolean
+          marketing_approved?: boolean
           media_type?: Database["public"]["Enums"]["media_type"]
           original_filename?: string
+          privacy_warning?: string | null
           size_bytes?: number | null
           storage_bucket?: string
           storage_path?: string
+          suggested_for_content?: boolean
           trip_id?: string
           updated_at?: string
+          uploaded_by_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          uploaded_by_user_id?: string | null
           user_id?: string
           width?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "media_assets_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "media_assets_trip_id_user_id_fkey"
             columns: ["trip_id", "user_id"]
@@ -624,11 +1474,17 @@ export type Database = {
       }
       profiles: {
         Row: {
+          angler_bio: string | null
+          angler_default_region_id: string | null
+          angler_display_name: string | null
+          angler_favorite_species_ids: string[]
+          angler_onboarding_completed_at: string | null
           booking_url: string | null
           business_name: string | null
           captain_name: string | null
           created_at: string
           credentials: string | null
+          favorite_fish_tale: string | null
           home_port: string | null
           id: string
           onboarding_completed_at: string | null
@@ -640,14 +1496,21 @@ export type Database = {
           profile_photo_storage_bucket: string | null
           profile_photo_storage_path: string | null
           updated_at: string
+          username: string | null
           website_url: string | null
         }
         Insert: {
+          angler_bio?: string | null
+          angler_default_region_id?: string | null
+          angler_display_name?: string | null
+          angler_favorite_species_ids?: string[]
+          angler_onboarding_completed_at?: string | null
           booking_url?: string | null
           business_name?: string | null
           captain_name?: string | null
           created_at?: string
           credentials?: string | null
+          favorite_fish_tale?: string | null
           home_port?: string | null
           id: string
           onboarding_completed_at?: string | null
@@ -659,14 +1522,21 @@ export type Database = {
           profile_photo_storage_bucket?: string | null
           profile_photo_storage_path?: string | null
           updated_at?: string
+          username?: string | null
           website_url?: string | null
         }
         Update: {
+          angler_bio?: string | null
+          angler_default_region_id?: string | null
+          angler_display_name?: string | null
+          angler_favorite_species_ids?: string[]
+          angler_onboarding_completed_at?: string | null
           booking_url?: string | null
           business_name?: string | null
           captain_name?: string | null
           created_at?: string
           credentials?: string | null
+          favorite_fish_tale?: string | null
           home_port?: string | null
           id?: string
           onboarding_completed_at?: string | null
@@ -678,9 +1548,18 @@ export type Database = {
           profile_photo_storage_bucket?: string | null
           profile_photo_storage_path?: string | null
           updated_at?: string
+          username?: string | null
           website_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_angler_default_region_id_fkey"
+            columns: ["angler_default_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       prompt_questions: {
         Row: {
@@ -776,6 +1655,7 @@ export type Database = {
       published_posts: {
         Row: {
           body: string
+          business_id: string | null
           content_type: Database["public"]["Enums"]["content_type"]
           created_at: string
           generated_content_id: string
@@ -791,6 +1671,7 @@ export type Database = {
         }
         Insert: {
           body: string
+          business_id?: string | null
           content_type: Database["public"]["Enums"]["content_type"]
           created_at?: string
           generated_content_id: string
@@ -806,6 +1687,7 @@ export type Database = {
         }
         Update: {
           body?: string
+          business_id?: string | null
           content_type?: Database["public"]["Enums"]["content_type"]
           created_at?: string
           generated_content_id?: string
@@ -820,6 +1702,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "published_posts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "published_posts_generated_content_id_fkey"
             columns: ["generated_content_id"]
@@ -839,6 +1728,48 @@ export type Database = {
             columns: ["trip_id"]
             isOneToOne: false
             referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      region_species: {
+        Row: {
+          created_at: string
+          display_order: number | null
+          region_id: string
+          seasonal_notes: string | null
+          species_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number | null
+          region_id: string
+          seasonal_notes?: string | null
+          species_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number | null
+          region_id?: string
+          seasonal_notes?: string | null
+          species_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "region_species_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "region_species_species_id_fkey"
+            columns: ["species_id"]
+            isOneToOne: false
+            referencedRelation: "species"
             referencedColumns: ["id"]
           },
         ]
@@ -894,8 +1825,104 @@ export type Database = {
         }
         Relationships: []
       }
+      regions: {
+        Row: {
+          active: boolean
+          country: string
+          created_at: string
+          description: string | null
+          display_order: number | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          parent_region_id: string | null
+          region_type: Database["public"]["Enums"]["region_type"]
+          slug: string
+          state: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          country?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          parent_region_id?: string | null
+          region_type: Database["public"]["Enums"]["region_type"]
+          slug: string
+          state?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          country?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          parent_region_id?: string | null
+          region_type?: Database["public"]["Enums"]["region_type"]
+          slug?: string
+          state?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regions_parent_region_id_fkey"
+            columns: ["parent_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      species: {
+        Row: {
+          active: boolean
+          category: string | null
+          common_name: string
+          created_at: string
+          description: string | null
+          id: string
+          scientific_name: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string | null
+          common_name: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          scientific_name?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string | null
+          common_name?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          scientific_name?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
+          business_id: string | null
           completed_at: string | null
           created_at: string
           customer_id: string | null
@@ -911,6 +1938,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          business_id?: string | null
           completed_at?: string | null
           created_at?: string
           customer_id?: string | null
@@ -926,6 +1954,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          business_id?: string | null
           completed_at?: string | null
           created_at?: string
           customer_id?: string | null
@@ -941,6 +1970,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_customer_id_user_id_fkey"
             columns: ["customer_id", "user_id"]
@@ -961,6 +1997,7 @@ export type Database = {
         Row: {
           ai_condition_summary: string | null
           barometric_pressure: number | null
+          business_id: string | null
           captain_bait_activity: string | null
           captain_condition_corrections: string | null
           captain_current_notes: string | null
@@ -999,6 +2036,7 @@ export type Database = {
         Insert: {
           ai_condition_summary?: string | null
           barometric_pressure?: number | null
+          business_id?: string | null
           captain_bait_activity?: string | null
           captain_condition_corrections?: string | null
           captain_current_notes?: string | null
@@ -1037,6 +2075,7 @@ export type Database = {
         Update: {
           ai_condition_summary?: string | null
           barometric_pressure?: number | null
+          business_id?: string | null
           captain_bait_activity?: string | null
           captain_condition_corrections?: string | null
           captain_current_notes?: string | null
@@ -1074,6 +2113,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "trip_conditions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "trip_conditions_trip_id_user_id_fkey"
             columns: ["trip_id", "user_id"]
             isOneToOne: false
@@ -1082,9 +2128,72 @@ export type Database = {
           },
         ]
       }
+      trip_offerings: {
+        Row: {
+          active: boolean
+          base_price: number | null
+          business_id: string
+          charter_type: string | null
+          created_at: string
+          default_region_id: string | null
+          description: string | null
+          duration_minutes: number
+          id: string
+          max_guests: number | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          base_price?: number | null
+          business_id: string
+          charter_type?: string | null
+          created_at?: string
+          default_region_id?: string | null
+          description?: string | null
+          duration_minutes: number
+          id?: string
+          max_guests?: number | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          base_price?: number | null
+          business_id?: string
+          charter_type?: string | null
+          created_at?: string
+          default_region_id?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          max_guests?: number | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_offerings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_offerings_default_region_id_fkey"
+            columns: ["default_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trips: {
         Row: {
           actual_species: string | null
+          booking_id: string | null
+          business_id: string | null
+          captain_profile_id: string | null
           created_at: string
           customer_id: string | null
           departure_time: string | null
@@ -1095,6 +2204,7 @@ export type Database = {
           notable_moments: string | null
           party_size: number | null
           posting_status: Database["public"]["Enums"]["posting_status"]
+          region_id: string | null
           return_time: string | null
           success_summary: string | null
           target_species: string | null
@@ -1109,6 +2219,9 @@ export type Database = {
         }
         Insert: {
           actual_species?: string | null
+          booking_id?: string | null
+          business_id?: string | null
+          captain_profile_id?: string | null
           created_at?: string
           customer_id?: string | null
           departure_time?: string | null
@@ -1119,6 +2232,7 @@ export type Database = {
           notable_moments?: string | null
           party_size?: number | null
           posting_status?: Database["public"]["Enums"]["posting_status"]
+          region_id?: string | null
           return_time?: string | null
           success_summary?: string | null
           target_species?: string | null
@@ -1133,6 +2247,9 @@ export type Database = {
         }
         Update: {
           actual_species?: string | null
+          booking_id?: string | null
+          business_id?: string | null
+          captain_profile_id?: string | null
           created_at?: string
           customer_id?: string | null
           departure_time?: string | null
@@ -1143,6 +2260,7 @@ export type Database = {
           notable_moments?: string | null
           party_size?: number | null
           posting_status?: Database["public"]["Enums"]["posting_status"]
+          region_id?: string | null
           return_time?: string | null
           success_summary?: string | null
           target_species?: string | null
@@ -1157,11 +2275,39 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "trips_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_captain_profile_id_fkey"
+            columns: ["captain_profile_id"]
+            isOneToOne: false
+            referencedRelation: "captain_profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "trips_customer_id_user_id_fkey"
             columns: ["customer_id", "user_id"]
             isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "trips_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "trips_vessel_id_user_id_fkey"
@@ -1174,9 +2320,11 @@ export type Database = {
       }
       vessels: {
         Row: {
+          business_id: string | null
           created_at: string
           draft: string | null
           features: string[]
+          home_region_id: string | null
           id: string
           is_active: boolean
           max_passengers: number | null
@@ -1190,9 +2338,11 @@ export type Database = {
           vessel_type: string | null
         }
         Insert: {
+          business_id?: string | null
           created_at?: string
           draft?: string | null
           features?: string[]
+          home_region_id?: string | null
           id?: string
           is_active?: boolean
           max_passengers?: number | null
@@ -1206,9 +2356,11 @@ export type Database = {
           vessel_type?: string | null
         }
         Update: {
+          business_id?: string | null
           created_at?: string
           draft?: string | null
           features?: string[]
+          home_region_id?: string | null
           id?: string
           is_active?: boolean
           max_passengers?: number | null
@@ -1221,10 +2373,30 @@ export type Database = {
           user_id?: string
           vessel_type?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "vessels_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vessels_home_region_id_fkey"
+            columns: ["home_region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       voice_notes: {
         Row: {
+          author_role_at_time:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id: string | null
+          business_id: string | null
           created_at: string
           duration_seconds: number | null
           id: string
@@ -1238,6 +2410,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          author_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id?: string | null
+          business_id?: string | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
@@ -1251,6 +2428,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          author_role_at_time?:
+            | Database["public"]["Enums"]["trip_contributor_role"]
+            | null
+          author_user_id?: string | null
+          business_id?: string | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
@@ -1265,6 +2447,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "voice_notes_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "voice_notes_trip_id_user_id_fkey"
             columns: ["trip_id", "user_id"]
             isOneToOne: false
@@ -1278,6 +2467,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_business: {
+        Args: { target_business_id: string }
+        Returns: boolean
+      }
       get_public_captain_catch_stats: {
         Args: { captain_id: string }
         Returns: {
@@ -1356,8 +2549,40 @@ export type Database = {
           vessel_type: string
         }[]
       }
+      is_active_business_member: {
+        Args: { target_business_id: string }
+        Returns: boolean
+      }
+      owns_business: { Args: { target_business_id: string }; Returns: boolean }
     }
     Enums: {
+      badge_type:
+        | "species"
+        | "region"
+        | "contest"
+        | "verification"
+        | "customer"
+        | "content"
+      booking_status:
+        | "requested"
+        | "confirmed"
+        | "cancelled"
+        | "completed"
+        | "no_show"
+      business_captain_status: "active" | "inactive" | "removed"
+      business_member_role:
+        | "owner"
+        | "admin"
+        | "captain"
+        | "first_mate"
+        | "content_manager"
+      business_member_status:
+        | "invited"
+        | "active"
+        | "suspended"
+        | "removed"
+        | "declined"
+        | "expired"
       catch_verification_status:
         | "captain_logged"
         | "customer_submitted"
@@ -1365,9 +2590,45 @@ export type Database = {
         | "rejected"
         | "unverified"
       confidence_level: "low" | "moderate" | "high"
+      content_asset_approval_status:
+        | "draft"
+        | "approved"
+        | "rejected"
+        | "posted"
+      content_asset_platform:
+        | "facebook"
+        | "instagram"
+        | "youtube"
+        | "tiktok"
+        | "email"
+        | "sms"
+        | "internal"
+      content_asset_type:
+        | "caption"
+        | "short_script"
+        | "reel_script"
+        | "youtube_short"
+        | "followup_message"
+        | "email"
+        | "sms"
       content_platform: "facebook" | "instagram" | "general" | "sms" | "email"
       content_status: "generated" | "edited" | "copied" | "used" | "discarded"
       content_type: "social_post" | "trip_recap" | "followup_message"
+      directory_claim_status:
+        | "unclaimed"
+        | "claim_requested"
+        | "claimed"
+        | "rejected"
+        | "hidden"
+      directory_source_type:
+        | "manual"
+        | "website"
+        | "tourism_board"
+        | "chamber"
+        | "marina"
+        | "google_places"
+        | "other"
+      directory_visibility_status: "visible" | "hidden" | "pending_review"
       field_test_status: "planned" | "recorded" | "drafting" | "published"
       followup_status: "none" | "due" | "completed" | "skipped"
       gear_category:
@@ -1422,6 +2683,7 @@ export type Database = {
         | "conditions"
       prompt_response_type: "text" | "voice"
       published_post_status: "published" | "unpublished"
+      region_type: "state" | "coast" | "region" | "local_area" | "port"
       regional_insight_type:
         | "species_activity"
         | "tide_pattern"
@@ -1440,6 +2702,14 @@ export type Database = {
         | "request_testimonial"
       tide_type: "high" | "low"
       transcript_status: "not_started" | "processing" | "completed" | "failed"
+      trip_contributor_role:
+        | "owner"
+        | "admin"
+        | "captain"
+        | "first_mate"
+        | "content_manager"
+        | "customer"
+        | "system"
       winner_selection_method:
         | "manual"
         | "random"
@@ -1575,6 +2845,37 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      badge_type: [
+        "species",
+        "region",
+        "contest",
+        "verification",
+        "customer",
+        "content",
+      ],
+      booking_status: [
+        "requested",
+        "confirmed",
+        "cancelled",
+        "completed",
+        "no_show",
+      ],
+      business_captain_status: ["active", "inactive", "removed"],
+      business_member_role: [
+        "owner",
+        "admin",
+        "captain",
+        "first_mate",
+        "content_manager",
+      ],
+      business_member_status: [
+        "invited",
+        "active",
+        "suspended",
+        "removed",
+        "declined",
+        "expired",
+      ],
       catch_verification_status: [
         "captain_logged",
         "customer_submitted",
@@ -1583,9 +2884,50 @@ export const Constants = {
         "unverified",
       ],
       confidence_level: ["low", "moderate", "high"],
+      content_asset_approval_status: [
+        "draft",
+        "approved",
+        "rejected",
+        "posted",
+      ],
+      content_asset_platform: [
+        "facebook",
+        "instagram",
+        "youtube",
+        "tiktok",
+        "email",
+        "sms",
+        "internal",
+      ],
+      content_asset_type: [
+        "caption",
+        "short_script",
+        "reel_script",
+        "youtube_short",
+        "followup_message",
+        "email",
+        "sms",
+      ],
       content_platform: ["facebook", "instagram", "general", "sms", "email"],
       content_status: ["generated", "edited", "copied", "used", "discarded"],
       content_type: ["social_post", "trip_recap", "followup_message"],
+      directory_claim_status: [
+        "unclaimed",
+        "claim_requested",
+        "claimed",
+        "rejected",
+        "hidden",
+      ],
+      directory_source_type: [
+        "manual",
+        "website",
+        "tourism_board",
+        "chamber",
+        "marina",
+        "google_places",
+        "other",
+      ],
+      directory_visibility_status: ["visible", "hidden", "pending_review"],
       field_test_status: ["planned", "recorded", "drafting", "published"],
       followup_status: ["none", "due", "completed", "skipped"],
       gear_category: [
@@ -1646,6 +2988,7 @@ export const Constants = {
       ],
       prompt_response_type: ["text", "voice"],
       published_post_status: ["published", "unpublished"],
+      region_type: ["state", "coast", "region", "local_area", "port"],
       regional_insight_type: [
         "species_activity",
         "tide_pattern",
@@ -1666,6 +3009,15 @@ export const Constants = {
       ],
       tide_type: ["high", "low"],
       transcript_status: ["not_started", "processing", "completed", "failed"],
+      trip_contributor_role: [
+        "owner",
+        "admin",
+        "captain",
+        "first_mate",
+        "content_manager",
+        "customer",
+        "system",
+      ],
       winner_selection_method: [
         "manual",
         "random",

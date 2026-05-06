@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarketingVideoButton } from "@/components/marketing/marketing-video-button";
 
 const outcomes = [
   ["Booking", "Requests tied to customers and trip records"],
@@ -61,12 +62,7 @@ function CtaButtons() {
       >
         Start Free
       </Link>
-      <Link
-        className="flex min-h-12 items-center justify-center rounded-md border border-[#c8922e]/80 bg-[#071827] px-5 text-base font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
-        href="#how-it-works"
-      >
-        See How It Works
-      </Link>
+      <MarketingVideoButton videoUrl={process.env.NEXT_PUBLIC_MARKETING_VIDEO_URL} />
     </div>
   );
 }
@@ -133,18 +129,6 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Link
               className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
-              href="/regions"
-            >
-              Regions
-            </Link>
-            <Link
-              className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
-              href="/species"
-            >
-              Species
-            </Link>
-            <Link
-              className="whitespace-nowrap rounded-md border border-[#c8922e]/70 px-3 py-2 text-sm font-bold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]"
               href="/sign-in"
             >
               Sign In
@@ -201,9 +185,8 @@ export default function Home() {
             </h2>
           </div>
           <p className="text-lg leading-8 text-[#4f4637]">
-            Photos sit on phones. Customer names get forgotten. Social posts
-            happen randomly. Repeat customers go cold. Catch proof gets buried
-            in text threads, camera rolls, and notes nobody turns into marketing.
+            Customer contact info, texts, trip photos, and details are washed
+            away by time like a sandcastle by the tide.
           </p>
         </div>
       </section>

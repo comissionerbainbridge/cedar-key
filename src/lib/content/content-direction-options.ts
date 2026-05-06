@@ -7,7 +7,10 @@ export const BRAND_PERSONALITY_OPTIONS = [
   { label: "Premium and polished", value: "premium_polished" },
   { label: "Local Old Florida", value: "local_old_florida" },
   { label: "High-energy and adventurous", value: "high_energy_adventurous" },
-  { label: "Faith-friendly and sincere", value: "faith_friendly_sincere" },
+  {
+    label: "Knowledgeable and approachable",
+    value: "knowledgeable_approachable",
+  },
   { label: "Educational guide-like", value: "educational_guide_like" },
 ];
 
@@ -66,17 +69,23 @@ export const DEFAULT_MUSIC_TRACK_OPTIONS = [
 
 export const CONTENT_BOUNDARY_OPTIONS = [
   { label: "No cheesy sales language", value: "no_cheesy_sales_language" },
-  { label: "No exaggerated catch claims", value: "no_exaggerated_catch_claims" },
   { label: "No slang", value: "no_slang" },
   { label: "No jokes", value: "no_jokes" },
-  { label: "No religious language", value: "no_religious_language" },
-  { label: "No alcohol references", value: "no_alcohol_references" },
   { label: "No aggressive hype", value: "no_aggressive_hype" },
   {
     label: "No customer names without approval",
     value: "no_customer_names_without_approval",
   },
-  { label: "No child names", value: "no_child_names" },
-  { label: "No exact fishing spots", value: "no_exact_fishing_spots" },
-  { label: "No profanity", value: "no_profanity" },
+  { label: "No cliches", value: "no_cliches" },
+  { label: "No made-up details", value: "no_made_up_details" },
+  { label: "No forced hashtags", value: "no_forced_hashtags" },
+  { label: "No hard-sell urgency", value: "no_hard_sell_urgency" },
+  { label: "No tournament-style hype", value: "no_tournament_style_hype" },
+];
+
+export const DEFAULT_CONTENT_BOUNDARIES = [
+  "no_alcohol_references",
+  "no_child_names",
+  "no_exact_fishing_spots",
+  "no_profanity",
 ];

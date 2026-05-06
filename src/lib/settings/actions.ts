@@ -33,10 +33,14 @@ function nullableText(formData: FormData, key: string) {
 }
 
 function textList(formData: FormData, key: string) {
-  return formData
-    .getAll(key)
-    .map((value) => (typeof value === "string" ? value.trim() : ""))
-    .filter(Boolean);
+  return Array.from(
+    new Set(
+      formData
+        .getAll(key)
+        .map((value) => (typeof value === "string" ? value.trim() : ""))
+        .filter(Boolean),
+    ),
+  );
 }
 
 function nullableUrl(formData: FormData, key: string) {

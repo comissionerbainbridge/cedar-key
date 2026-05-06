@@ -1,5 +1,4 @@
-import { FollowButton } from "@/components/social/follow-button";
-import { PublishedPostCard } from "@/components/social/published-post-card";
+import { FeedLayout } from "@/components/social/feed-layout";
 import { getFollowedCaptainIds } from "@/lib/services/follow-service";
 import {
   getPublicDiscoveryPosts,
@@ -18,7 +17,6 @@ export default async function FeedPage() {
   }
 
   const followedCaptainIds = await getFollowedCaptainIds(supabase, user.id);
-  const followedSet = new Set(followedCaptainIds);
   const posts =
     followedCaptainIds.length > 0
       ? await getPublishedFeedForCaptains(supabase, followedCaptainIds)
@@ -50,24 +48,12 @@ export default async function FeedPage() {
           </p>
         </section>
       ) : (
-        <section className="grid gap-4 lg:grid-cols-2">
-          {posts.map((post) => (
-            <PublishedPostCard
-              followAction={
-                discoveryMode && post.user_id !== user.id ? (
-                  <FollowButton
-                    captainId={post.user_id}
-                    isFollowing={followedSet.has(post.user_id)}
-                    isOwnProfile={false}
-                    signedIn
-                  />
-                ) : undefined
-              }
-              key={post.id}
-              post={post}
-            />
-          ))}
-        </section>
+        <FeedLayout
+          discoveryMode={discoveryMode}
+          followedCaptainIds={followedCaptainIds}
+          posts={posts}
+          userId={user.id}
+        />
       )}
     </div>
   );

@@ -3,21 +3,21 @@
 import { useActionState, useState } from "react";
 import { ContentDirectionFields } from "@/components/content/content-direction-fields";
 import type { OnboardingState } from "@/lib/onboarding/actions";
+import type { BusinessContext } from "@/lib/services/business-service";
 import type { Profile } from "@/lib/services/profile-service";
+import type { Region } from "@/lib/services/taxonomy-service";
 import type { Vessel } from "@/lib/services/vessel-service";
 import { CTA_OPTIONS, TONE_OPTIONS } from "@/lib/profile/options";
-import {
-  DRAFT_INCH_OPTIONS,
-  MAX_PASSENGER_OPTIONS,
-  VESSEL_TYPE_OPTIONS,
-} from "@/lib/vessels/options";
+import { VESSEL_TYPE_OPTIONS } from "@/lib/vessels/options";
 
 type OnboardingFormProps = {
   action: (
     previousState: OnboardingState,
     formData: FormData,
   ) => Promise<OnboardingState>;
+  businessContext: BusinessContext | null;
   profile: Profile | null;
+  regions: Region[];
   vessel: Vessel | null;
 };
 
@@ -46,7 +46,9 @@ const textareaClass =
 
 export function OnboardingForm({
   action,
+  businessContext,
   profile,
+  regions,
   vessel,
 }: OnboardingFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -62,10 +64,30 @@ export function OnboardingForm({
       : "other";
   const [tone, setTone] = useState(initialTone);
   const [cta, setCta] = useState(initialCta);
+  const stateRegions = regions.filter((region) => region.region_type === "state");
+  const [selectedState, setSelectedState] = useState(
+    stateRegions.find((region) => region.name === "Florida")?.id ||
+      stateRegions[0]?.id ||
+      "",
+  );
+  const childRegions = regions.filter(
+    (region) => region.parent_region_id === selectedState,
+  );
+  const [selectedRegion, setSelectedRegion] = useState(childRegions[0]?.id || "");
+  const localRegions = regions.filter(
+    (region) => region.parent_region_id === selectedRegion,
+  );
+  const [selectedLocal, setSelectedLocal] = useState(localRegions[0]?.id || "");
+  const selectedHomePort =
+    regions.find((region) => region.id === selectedLocal) ||
+    regions.find((region) => region.id === selectedRegion) ||
+    regions.find((region) => region.id === selectedState);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} className="space-y-6" encType="multipart/form-data">
       <input name="vessel_id" type="hidden" value={vessel?.id ?? ""} />
+      <input name="home_port" type="hidden" value={selectedHomePort?.name ?? ""} />
+      <input name="primary_region_id" type="hidden" value={selectedHomePort?.id ?? ""} />
 
       <section className="ledger-card rounded-lg p-4 sm:p-5">
         <div>
@@ -88,6 +110,7 @@ export function OnboardingForm({
               defaultValue={profile?.captain_name ?? ""}
               name="captain_name"
               placeholder="Captain Ben"
+              required
               type="text"
             />
           </Field>
@@ -97,15 +120,7 @@ export function OnboardingForm({
               defaultValue={profile?.business_name ?? ""}
               name="business_name"
               placeholder="CatchLedger Charters"
-              type="text"
-            />
-          </Field>
-          <Field label="Home port">
-            <input
-              className={inputClass}
-              defaultValue={profile?.home_port ?? ""}
-              name="home_port"
-              placeholder="Charleston, SC"
+              required
               type="text"
             />
           </Field>
@@ -115,9 +130,69 @@ export function OnboardingForm({
               defaultValue={profile?.phone ?? ""}
               name="phone"
               placeholder="(555) 123-4567"
+              required
               type="tel"
             />
           </Field>
+          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+            <Field label="State">
+              <select
+                className={inputClass}
+                onChange={(event) => {
+                  const nextState = event.target.value;
+                  const nextRegions = regions.filter(
+                    (region) => region.parent_region_id === nextState,
+                  );
+                  setSelectedState(nextState);
+                  setSelectedRegion(nextRegions[0]?.id || "");
+                  setSelectedLocal("");
+                }}
+                required
+                value={selectedState}
+              >
+                {stateRegions.map((region) => (
+                  <option key={region.id} value={region.id}>
+                    {region.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Region or coast">
+              <select
+                className={inputClass}
+                onChange={(event) => {
+                  const nextRegion = event.target.value;
+                  const nextLocals = regions.filter(
+                    (region) => region.parent_region_id === nextRegion,
+                  );
+                  setSelectedRegion(nextRegion);
+                  setSelectedLocal(nextLocals[0]?.id || "");
+                }}
+                required
+                value={selectedRegion}
+              >
+                {childRegions.map((region) => (
+                  <option key={region.id} value={region.id}>
+                    {region.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="City or port">
+              <select
+                className={inputClass}
+                onChange={(event) => setSelectedLocal(event.target.value)}
+                value={selectedLocal}
+              >
+                <option value="">Use region</option>
+                {localRegions.map((region) => (
+                  <option key={region.id} value={region.id}>
+                    {region.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
           <Field label="Website">
             <input
               className={inputClass}
@@ -222,6 +297,16 @@ export function OnboardingForm({
           <h2 className="mt-2 text-xl font-semibold">Add the boat you run most.</h2>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-md border border-dashed border-slate-300 bg-white/35 p-4 sm:col-span-2">
+            <Field label="Boat photo">
+              <input
+                accept="image/*"
+                className="block w-full text-sm text-slate-700 file:mr-3 file:h-10 file:rounded-md file:border-0 file:bg-slate-950 file:px-4 file:text-sm file:font-semibold file:text-white"
+                name="vessel_photo"
+                type="file"
+              />
+            </Field>
+          </div>
           <Field label="Vessel name">
             <input
               className={inputClass}
@@ -247,32 +332,26 @@ export function OnboardingForm({
             </select>
           </Field>
           <Field label="Max passengers">
-            <select
+            <input
               className={inputClass}
               defaultValue={vessel?.max_passengers ?? ""}
+              max={30}
+              min={1}
               name="max_passengers"
-            >
-              <option value="">Select capacity</option>
-              {MAX_PASSENGER_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              placeholder="6"
+              type="number"
+            />
           </Field>
-          <Field label="Draft, inches">
-            <select
+          <Field label="Draft, in Inches">
+            <input
               className={inputClass}
               defaultValue={vessel?.draft ?? ""}
+              max={36}
+              min={1}
               name="draft"
-            >
-              <option value="">Select draft</option>
-              {DRAFT_INCH_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option} in
-                </option>
-              ))}
-            </select>
+              placeholder="10"
+              type="number"
+            />
           </Field>
           <div className="sm:col-span-2">
             <Field label="Primary purpose">
@@ -301,6 +380,11 @@ export function OnboardingForm({
         >
           {pending ? "Saving..." : "Finish onboarding"}
         </button>
+        {businessContext && (
+          <p className="mt-3 text-sm text-slate-600">
+            Updating {businessContext.business.name}.
+          </p>
+        )}
       </div>
     </form>
   );

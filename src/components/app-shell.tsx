@@ -58,21 +58,25 @@ export async function AppShell({
             <Link className="transition hover:text-[#f0b429]" href="/feed">
               Feed
             </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/trips">
-              Trips
-            </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/content">
-              Content
-            </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/customers">
-              Customers
-            </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/crew">
-              Crew
-            </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/calendar">
-              Bookings
-            </Link>
+            {businessContext && (
+              <>
+                <Link className="transition hover:text-[#f0b429]" href="/trips">
+                  Trips
+                </Link>
+                <Link className="transition hover:text-[#f0b429]" href="/content">
+                  Content
+                </Link>
+                <Link className="transition hover:text-[#f0b429]" href="/customers">
+                  Customers
+                </Link>
+                <Link className="transition hover:text-[#f0b429]" href="/crew">
+                  Crew
+                </Link>
+                <Link className="transition hover:text-[#f0b429]" href="/calendar">
+                  Bookings
+                </Link>
+              </>
+            )}
             <Link className="transition hover:text-[#f0b429]" href="/regions">
               Regions
             </Link>
@@ -135,12 +139,21 @@ export async function AppShell({
             <Link className="transition hover:text-[#f0b429]" href="/settings">
               Settings
             </Link>
-            <Link
-              className="rounded-md border border-[#f0b429] bg-[#f0b429] px-3 py-2 font-extrabold text-black shadow-[0_8px_18px_rgba(240,180,41,0.18)] transition hover:bg-[#ffd66a] hover:text-black"
-              href="/trips/new"
-            >
-              New trip
-            </Link>
+            {businessContext ? (
+              <Link
+                className="rounded-md border border-[#f0b429] bg-[#f0b429] px-3 py-2 font-extrabold text-black shadow-[0_8px_18px_rgba(240,180,41,0.18)] transition hover:bg-[#ffd66a] hover:text-black"
+                href="/trips/new"
+              >
+                New trip
+              </Link>
+            ) : (
+              <Link
+                className="rounded-md border border-[#f0b429] bg-[#f0b429] px-3 py-2 font-extrabold text-black shadow-[0_8px_18px_rgba(240,180,41,0.18)] transition hover:bg-[#ffd66a] hover:text-black"
+                href="/onboarding/business"
+              >
+                Create business
+              </Link>
+            )}
           </nav>
           <form action={signOut}>
             <button className="rounded-md border border-[#c8922e]/80 px-3 py-2 text-sm font-semibold text-[#f8f3e8] transition hover:border-[#f0b429] hover:text-[#f0b429]">

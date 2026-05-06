@@ -9,7 +9,6 @@ import {
 import { getActiveBusinessContext } from "@/lib/services/business-service";
 import { getOpenTasks } from "@/lib/services/task-service";
 import { getRecentTrips } from "@/lib/services/trip-service";
-import { getActiveVessels } from "@/lib/services/vessel-service";
 
 function formatDate(date: string) {
   return new Intl.DateTimeFormat("en", {
@@ -27,21 +26,6 @@ function formatTaskDate(date: string | null) {
     month: "short",
     day: "numeric",
   }).format(new Date(date));
-}
-
-function StatCard({
-  label,
-  value,
-}: Readonly<{
-  label: string;
-  value: number;
-}>) {
-  return (
-    <div className="ledger-card rounded-lg p-4">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-slate-950">{value}</p>
-    </div>
-  );
 }
 
 const workspaceLinks = [
@@ -80,7 +64,6 @@ export default async function DashboardPage() {
   const [
     profile,
     businessContext,
-    vessels,
     recentTrips,
     openTasks,
     recentProof,
@@ -89,7 +72,6 @@ export default async function DashboardPage() {
     await Promise.all([
     getProfile(supabase, user.id),
     getActiveBusinessContext(supabase, user.id),
-    getActiveVessels(supabase, user.id),
     getRecentTrips(supabase, user.id, 4),
     getOpenTasks(supabase, user.id, 4),
     getRecentProofTrips(supabase, user.id, 3),
@@ -97,7 +79,13 @@ export default async function DashboardPage() {
   ]);
 
   const displayName = businessContext?.business.name ?? getProfileDisplayName(profile, user);
-  const firstVessel = vessels[0];
+  const quickStats = [
+    ["Trips", stats.tripsThisMonth],
+    ["Drafts", stats.generatedTrips],
+    ["Reminders", stats.openTasks],
+    ["Customers", stats.customerCount],
+    ["Catch rows", stats.catchEntryCount],
+  ];
 
   return (
     <div className="space-y-6">
@@ -116,75 +104,65 @@ export default async function DashboardPage() {
             {businessContext.business.name}.
           </p>
         )}
+        <div className="mt-5 grid gap-2 sm:grid-cols-5">
+          {quickStats.map(([label, value]) => (
+            <div
+              className="rounded-md border border-slate-200 bg-white/45 px-3 py-2"
+              key={label}
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
+                {label}
+              </p>
+              <p className="mt-1 text-2xl font-semibold text-slate-950">
+                {value}
+              </p>
+            </div>
+          ))}
+        </div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <Link
-            className="btn-primary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
-            href="/trips/new"
-          >
-            Log a trip
-          </Link>
-          <Link
-            className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
-            href="/proof-library"
-          >
-            Open ledger
-          </Link>
-          <Link
-            className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
-            href="/customers"
-          >
-            Customers
-          </Link>
+          {businessContext ? (
+            <Link
+              className="btn-primary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
+              href="/trips/new"
+            >
+              Log a trip
+            </Link>
+          ) : (
+            <Link
+              className="btn-primary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
+              href="/onboarding/business"
+            >
+              Create charter business
+            </Link>
+          )}
           <Link
             className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
             href="/feed"
           >
             Open feed
           </Link>
-          <Link
-            className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
-            href={`/captains/${user.id}`}
-          >
-            View public profile
-          </Link>
-        </div>
-      </section>
-
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Trips this month" value={stats.tripsThisMonth} />
-        <StatCard label="Generated, not posted" value={stats.generatedTrips} />
-        <StatCard label="Open reminders" value={stats.openTasks} />
-        <StatCard label="Customers" value={stats.customerCount} />
-        <StatCard label="Catch rows" value={stats.catchEntryCount} />
-      </section>
-
-      <section className="ledger-card rounded-lg p-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="ledger-label text-sm font-semibold">
-              New workspace areas
-            </p>
-            <h2 className="mt-2 text-xl font-semibold">
-              Booking, discovery, and crew tools
-            </h2>
-          </div>
-          <Link className="text-sm font-medium text-cyan-800" href={`/captains/${user.id}`}>
-            View public profile
-          </Link>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {workspaceLinks.map((item) => (
-            <Link
-              className="rounded-md border border-slate-200 bg-white/55 p-3 transition hover:border-cyan-700"
-              href={item.href}
-              key={item.href}
-            >
-              <h3 className="font-semibold text-slate-950">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                {item.body}
-              </p>
-            </Link>
-          ))}
+          {businessContext && (
+            <>
+              <Link
+                className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
+                href="/proof-library"
+              >
+                Open ledger
+              </Link>
+              <Link
+                className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
+                href="/customers"
+              >
+                Customers
+              </Link>
+              <Link
+                className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
+                href={`/captains/${user.id}`}
+              >
+                View public profile
+              </Link>
+            </>
+          )}
         </div>
       </section>
 
@@ -229,46 +207,8 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div className="ledger-card rounded-lg p-4">
-          <h2 className="font-semibold">Business profile</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            {businessContext
-              ? `Business workspace: ${businessContext.business.name}`
-              : profile?.home_port
-              ? `Home port: ${profile.home_port}`
-              : "Home port can be added from profile setup."}
-          </p>
-        </div>
-        <div className="ledger-card rounded-lg p-4">
-          <h2 className="font-semibold">Vessel(s)</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            {firstVessel
-              ? `${firstVessel.name}${firstVessel.vessel_type ? `, ${firstVessel.vessel_type}` : ""}`
-              : "No active vessel found."}
-          </p>
-        </div>
-        <Link
-          className="ledger-card rounded-lg p-4 transition hover:border-cyan-700"
-          href="/proof-library?generated=no"
-        >
-          <h2 className="font-semibold">Needs content</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Find trips that still need drafts, photos, or another pass.
-          </p>
-        </Link>
-        <Link
-          className="ledger-card rounded-lg p-4 transition hover:border-cyan-700 sm:col-span-3"
-          href="/feed"
-        >
-          <h2 className="font-semibold">Social proof feed</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            See the CatchLedger posts that followed captains have published
-            from documented trips.
-          </p>
-        </Link>
-      </section>
 
+      {businessContext && (
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="ledger-card rounded-lg p-4">
           <div className="flex items-center justify-between gap-3">
@@ -371,6 +311,39 @@ export default async function DashboardPage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+      )}
+
+      <section className="ledger-card rounded-lg p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="ledger-label text-sm font-semibold">
+              Workspace areas
+            </p>
+            <h2 className="mt-2 text-xl font-semibold">
+              Booking, discovery, and crew tools
+            </h2>
+          </div>
+          <Link className="text-sm font-medium text-cyan-800" href="/settings">
+            Profile settings
+          </Link>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {workspaceLinks
+            .filter((item) => businessContext || ["/regions", "/species"].includes(item.href))
+            .map((item) => (
+              <Link
+                className="rounded-md border border-slate-200 bg-white/55 p-3 transition hover:border-cyan-700"
+                href={item.href}
+                key={item.href}
+              >
+                <h3 className="font-semibold text-slate-950">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {item.body}
+                </p>
+              </Link>
+            ))}
         </div>
       </section>
     </div>

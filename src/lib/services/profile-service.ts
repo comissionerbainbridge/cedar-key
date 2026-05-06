@@ -5,6 +5,7 @@ export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type ProfileUpsert = Database["public"]["Tables"]["profiles"]["Insert"];
 
 type Client = SupabaseClient<Database>;
+type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
 
 export const PROFILE_PHOTOS_BUCKET = "profile-photos";
 
@@ -77,8 +78,46 @@ export async function upsertProfile(supabase: Client, profile: ProfileUpsert) {
   return data;
 }
 
+export async function updateProfile(
+  supabase: Client,
+  userId: string,
+  profile: ProfileUpdate,
+) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(profile)
+    .eq("id", userId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+}
+
+export async function isUsernameAvailable(
+  supabase: Client,
+  username: string,
+  userId?: string,
+) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return !data || data.id === userId;
+}
+
 export function getProfileDisplayName(profile: Profile | null, user: User) {
   return (
+    profile?.angler_display_name ||
     profile?.business_name ||
     profile?.captain_name ||
     user.email ||
@@ -87,5 +126,7 @@ export function getProfileDisplayName(profile: Profile | null, user: User) {
 }
 
 export function hasCompletedProfile(profile: Profile | null) {
-  return Boolean(profile?.onboarding_completed_at);
+  return Boolean(
+    profile?.angler_onboarding_completed_at || profile?.onboarding_completed_at,
+  );
 }

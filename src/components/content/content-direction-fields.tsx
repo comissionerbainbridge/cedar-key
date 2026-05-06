@@ -1,7 +1,10 @@
+"use client";
+
 import {
   BRAND_PERSONALITY_OPTIONS,
   CONTENT_BOUNDARY_OPTIONS,
   CONTENT_GOAL_OPTIONS,
+  DEFAULT_CONTENT_BOUNDARIES,
   DEFAULT_MUSIC_TRACK_OPTIONS,
   MUSIC_STYLE_OPTIONS,
   VOICEOVER_TONE_OPTIONS,
@@ -20,10 +23,12 @@ type Option = {
 };
 
 function CheckboxGroup({
+  maxSelected,
   name,
   options,
   selected,
 }: Readonly<{
+  maxSelected?: number;
   name: string;
   options: Option[];
   selected: string[];
@@ -32,6 +37,11 @@ function CheckboxGroup({
 
   return (
     <div className="grid gap-2 sm:grid-cols-2">
+      {maxSelected && (
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 sm:col-span-2">
+          Choose up to {maxSelected}
+        </p>
+      )}
       {options.map((option) => (
         <label
           className="flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white/55 px-3 py-2 text-sm font-medium text-slate-700"
@@ -40,7 +50,21 @@ function CheckboxGroup({
           <input
             className="h-4 w-4 rounded border-slate-300 text-cyan-800"
             defaultChecked={selectedValues.has(option.value)}
+            data-max-selected={maxSelected}
             name={name}
+            onChange={(event) => {
+              if (!maxSelected || !event.currentTarget.checked) {
+                return;
+              }
+
+              const checked = document.querySelectorAll(
+                `input[name="${name}"]:checked`,
+              );
+
+              if (checked.length > maxSelected) {
+                event.currentTarget.checked = false;
+              }
+            }}
             type="checkbox"
             value={option.value}
           />
@@ -93,6 +117,7 @@ export function ContentDirectionFields({
 
       <Field label="How should your business sound online?">
         <CheckboxGroup
+          maxSelected={2}
           name="brand_personality"
           options={BRAND_PERSONALITY_OPTIONS}
           selected={contentProfile?.brand_personality ?? []}
@@ -101,6 +126,7 @@ export function ContentDirectionFields({
 
       <Field label="What should your content help you do?">
         <CheckboxGroup
+          maxSelected={3}
           name="content_goals"
           options={CONTENT_GOAL_OPTIONS}
           selected={contentProfile?.content_goals ?? []}
@@ -168,6 +194,14 @@ export function ContentDirectionFields({
       </div>
 
       <Field label="What should CatchLedger avoid?">
+        {DEFAULT_CONTENT_BOUNDARIES.map((boundary) => (
+          <input
+            key={boundary}
+            name="content_boundaries"
+            type="hidden"
+            value={boundary}
+          />
+        ))}
         <CheckboxGroup
           name="content_boundaries"
           options={CONTENT_BOUNDARY_OPTIONS}

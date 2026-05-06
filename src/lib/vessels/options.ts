@@ -12,11 +12,11 @@ export const VESSEL_TYPE_OPTIONS = [
 ];
 
 export const MAX_PASSENGER_OPTIONS = Array.from(
-  { length: 12 },
+  { length: 30 },
   (_, index) => index + 1,
 );
 
 export const DRAFT_INCH_OPTIONS = Array.from(
-  { length: 43 },
-  (_, index) => index + 6,
+  { length: 36 },
+  (_, index) => index + 1,
 );

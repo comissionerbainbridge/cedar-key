@@ -74,13 +74,13 @@ export default async function PublicBookingPage({
             {business.name}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
-            Choose an available charter window. Tide, sunrise, sunset, and moon
-            context are shown for planning, while the captain still confirms the
-            request before the trip is locked in.
+            Choose from the charter availability this captain has published.
+            Your Angler account sends a booking request; the captain confirms
+            the trip before it is locked in.
           </p>
           <p className="mt-3 text-sm font-semibold text-cyan-800">
             Station: {calendar.station?.station_name ?? "not selected"} ·{" "}
-            {activeSlots.length} open slot{activeSlots.length === 1 ? "" : "s"} this month
+            {activeSlots.length} published option{activeSlots.length === 1 ? "" : "s"} this month
           </p>
         </section>
 
@@ -88,7 +88,7 @@ export default async function PublicBookingPage({
           <section className="ledger-card rounded-lg p-5">
             <h2 className="text-xl font-semibold">Booking requests are not open yet.</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              This captain has not published available charter windows in
+              This captain has not published charter availability in
               CatchLedger yet.
             </p>
           </section>

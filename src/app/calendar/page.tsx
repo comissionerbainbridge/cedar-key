@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookingManagement } from "@/components/bookings/booking-management";
 import {
   createBookingBlockoffAction,
+  createBookingDateWindowAction,
   createBookingWindowAction,
   createTripOfferingAction,
   startBookingTripAction,
@@ -93,10 +94,10 @@ export default async function CalendarPage({
       </section>
 
       <BookingManagement
-        blockoffs={calendar.blockoffs}
         bookings={calendar.bookings}
         calendarDays={calendar.days}
         createBookingBlockoffAction={createBookingBlockoffAction}
+        createBookingDateWindowAction={createBookingDateWindowAction}
         createBookingWindowAction={createBookingWindowAction}
         createTripOfferingAction={createTripOfferingAction}
         month={month}
@@ -104,7 +105,6 @@ export default async function CalendarPage({
         startBookingTripAction={startBookingTripAction}
         stationName={calendar.station?.station_name ?? null}
         updateBookingStatusAction={updateBookingStatusAction}
-        windows={calendar.windows}
       />
     </div>
   );

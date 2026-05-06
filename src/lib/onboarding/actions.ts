@@ -244,6 +244,7 @@ export async function completeOnboarding(
     const captainName = nullableText(formData, "captain_name");
     const businessName = nullableText(formData, "business_name");
     const homePort = text(formData, "home_port");
+    const primaryRegionId = nullableText(formData, "primary_region_id");
     const vesselName = text(formData, "vessel_name");
     const vesselId = text(formData, "vessel_id");
 
@@ -290,6 +291,7 @@ export async function completeOnboarding(
       businessName,
       captainName,
       phone,
+      primaryRegionId,
       userId: user.id,
       websiteUrl,
     });

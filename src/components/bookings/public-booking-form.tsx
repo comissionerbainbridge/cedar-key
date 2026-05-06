@@ -91,12 +91,24 @@ export function PublicBookingForm({
   const selectedOffering = offerings.find(
     (offering) => offering.id === selectedSlot?.tripOfferingId,
   );
+  const selectedDurationMinutes = selectedSlot
+    ? Math.max(
+        1,
+        Math.round(
+          (new Date(selectedSlot.end).getTime() -
+            new Date(selectedSlot.start).getTime()) /
+            60000,
+        ),
+      )
+    : (selectedOffering?.duration_minutes ?? 240);
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
       <section className="ledger-card rounded-lg p-4">
         <p className="ledger-label text-sm font-semibold">Available slots</p>
-        <h2 className="mt-2 text-xl font-semibold">Choose a charter window.</h2>
+        <h2 className="mt-2 text-xl font-semibold">
+          Choose captain-published availability.
+        </h2>
         <div className="mt-4 grid gap-3">
           {calendarDays.map((day) => {
             const daySlots = day.slots.filter((slot) => slot.available);
@@ -138,7 +150,7 @@ export function PublicBookingForm({
           })}
           {slots.length === 0 && (
             <p className="rounded-md bg-slate-50 p-4 text-sm text-slate-600">
-              No available slots are published yet.
+              No captain-published availability is open yet.
             </p>
           )}
         </div>
@@ -154,7 +166,7 @@ export function PublicBookingForm({
         <input
           name="duration_minutes"
           type="hidden"
-          value={selectedOffering?.duration_minutes ?? 240}
+          value={selectedDurationMinutes}
         />
         <input
           name="start_time"
@@ -181,7 +193,7 @@ export function PublicBookingForm({
           <div className="mt-4 rounded-md border border-[#c8922e]/50 bg-[#efe2c6]/80 p-4">
             <p className="text-sm leading-6 text-[#6f6048]">
               Sign in or create an Angler account to request this trip. Your
-              booking will live in CatchLedger and connect to your captain&apos;s
+              request will live in CatchLedger and connect to your captain&apos;s
               customer list.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

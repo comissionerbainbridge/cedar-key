@@ -132,6 +132,57 @@ export type Database = {
           },
         ]
       }
+      booking_date_windows: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          ends_at: string
+          id: string
+          label: string | null
+          starts_at: string
+          trip_offering_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          ends_at: string
+          id?: string
+          label?: string | null
+          starts_at: string
+          trip_offering_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          ends_at?: string
+          id?: string
+          label?: string | null
+          starts_at?: string
+          trip_offering_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_date_windows_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_date_windows_trip_offering_id_fkey"
+            columns: ["trip_offering_id"]
+            isOneToOne: false
+            referencedRelation: "trip_offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_windows: {
         Row: {
           active: boolean

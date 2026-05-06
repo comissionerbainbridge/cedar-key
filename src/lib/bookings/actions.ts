@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   createBookingBlockoff,
+  createBookingDateWindow,
   createBookingRequest,
   createBookingWindow,
   createTripOffering,
+  getAvailabilityCalendar,
   getBookingById,
   getDefaultNoaaStation,
   getPublicBookingBusiness,
@@ -270,14 +272,65 @@ export async function createBookingWindowAction(
   }
 }
 
+export async function createBookingDateWindowAction(
+  _previousState: BookingFormState,
+  formData: FormData,
+): Promise<BookingFormState> {
+  try {
+    const offeringId = text(formData, "trip_offering_id");
+    const date = text(formData, "date");
+    const startTime = text(formData, "start_time");
+    const endTime = text(formData, "end_time");
+
+    if (!offeringId || !date || !startTime || !endTime) {
+      return { error: "Choose an offering, date, start time, and end time." };
+    }
+
+    const startsAt = localDateTime(date, startTime);
+    const endsAt = localDateTime(date, endTime);
+    if (endsAt <= startsAt) {
+      return { error: "Published availability must end after it starts." };
+    }
+
+    const { businessContext, supabase } = await requireBusiness();
+    const conflict = await slotHasConflict({
+      businessId: businessContext.business.id,
+      end: endsAt,
+      start: startsAt,
+      supabase,
+    });
+    if (conflict) {
+      return { error: "That window overlaps an existing booking or block-off." };
+    }
+
+    await createBookingDateWindow(supabase, {
+      active: true,
+      business_id: businessContext.business.id,
+      ends_at: endsAt.toISOString(),
+      label: nullableText(formData, "label"),
+      starts_at: startsAt.toISOString(),
+      trip_offering_id: offeringId,
+    });
+
+    revalidatePath("/calendar");
+    return { message: "One-time availability published." };
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error ? error.message : "Unable to publish availability.",
+    };
+  }
+}
+
 export async function createBookingBlockoffAction(
   _previousState: BookingFormState,
   formData: FormData,
 ): Promise<BookingFormState> {
   try {
     const date = text(formData, "date");
-    const startTime = text(formData, "start_time");
-    const endTime = text(formData, "end_time");
+    const fullDay = text(formData, "full_day") === "true";
+    const startTime = fullDay ? "00:00" : text(formData, "start_time");
+    const endTime = fullDay ? "23:59" : text(formData, "end_time");
     if (!date || !startTime || !endTime) {
       return { error: "Choose a date, start time, and end time." };
     }
@@ -330,6 +383,29 @@ export async function requestBookingAction(
 
     const scheduledStart = localDateTime(date, startTime);
     const scheduledEnd = addMinutes(scheduledStart, durationMinutes);
+    const requestMonth = `${scheduledStart.getFullYear()}-${String(
+      scheduledStart.getMonth() + 1,
+    ).padStart(2, "0")}`;
+    const calendar = await getAvailabilityCalendar({
+      businessId: business.id,
+      month: requestMonth,
+      primaryRegionId: business.primary_region_id,
+      supabase,
+    });
+    const matchingSlot = calendar.days
+      .flatMap((day) => day.slots)
+      .find(
+        (slot) =>
+          slot.available &&
+          slot.tripOfferingId === offeringId &&
+          slot.start === scheduledStart.toISOString(),
+      );
+    if (!matchingSlot) {
+      return {
+        error:
+          "That trip is not currently published by the captain. Choose an available slot.",
+      };
+    }
     const conflict = await slotHasConflict({
       businessId: business.id,
       end: scheduledEnd,

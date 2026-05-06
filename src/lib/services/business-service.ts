@@ -191,12 +191,14 @@ export async function ensureSoloBusinessForUser(
     businessName,
     captainName,
     phone,
+    primaryRegionId,
     userId,
     websiteUrl,
   }: {
     businessName: string | null;
     captainName: string | null;
     phone: string | null;
+    primaryRegionId?: string | null;
     userId: string;
     websiteUrl: string | null;
   },
@@ -211,6 +213,7 @@ export async function ensureSoloBusinessForUser(
       .update({
         name,
         phone,
+        primary_region_id: primaryRegionId ?? existing.business.primary_region_id,
         website_url: websiteUrl,
       })
       .eq("id", existing.business.id)
@@ -263,6 +266,7 @@ export async function ensureSoloBusinessForUser(
       name,
       owner_user_id: userId,
       phone,
+      primary_region_id: primaryRegionId,
       slug: toSlug(name, userId),
       website_url: websiteUrl,
     })

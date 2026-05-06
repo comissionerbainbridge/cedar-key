@@ -66,33 +66,7 @@ export default async function CalendarPage({
   });
 
   return (
-    <div className="space-y-6">
-      <section className="page-hero">
-        <p className="ledger-label text-sm font-semibold">Booking Calendar</p>
-        <h1 className="mt-2 text-3xl font-semibold">
-          Availability, bookings, tides, and launch prep.
-        </h1>
-        <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
-          Open bookable windows, block off time, review requests, and carry
-          confirmed bookings into trip capture. Tide Watcher context is shown
-          beside the calendar without controlling bookability yet.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            className="btn-primary-ledger inline-flex h-11 items-center rounded-md px-4 text-sm font-semibold"
-            href={`/book/${businessContext.business.slug}`}
-          >
-            Open public booking page
-          </Link>
-          <Link
-            className="btn-secondary-ledger inline-flex h-11 items-center rounded-md px-4 text-sm font-semibold"
-            href="/tackle-box/tide-watcher"
-          >
-            Tide Watcher notes
-          </Link>
-        </div>
-      </section>
-
+    <div className="relative left-1/2 w-[calc(100vw-1rem)] -translate-x-1/2 sm:w-[calc(100vw-2rem)]">
       <BookingManagement
         bookings={calendar.bookings}
         calendarDays={calendar.days}
@@ -102,6 +76,7 @@ export default async function CalendarPage({
         createTripOfferingAction={createTripOfferingAction}
         month={month}
         offerings={calendar.offerings}
+        publicBookingHref={`/book/${businessContext.business.slug}`}
         startBookingTripAction={startBookingTripAction}
         stationName={calendar.station?.station_name ?? null}
         updateBookingStatusAction={updateBookingStatusAction}

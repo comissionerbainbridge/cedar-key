@@ -413,7 +413,7 @@ function DayActionModal({
               <form action={dateWindowAction} className="mt-3 grid gap-3">
                 <input name="date" type="hidden" value={selectedDay.date} />
                 <select className={inputClass} name="trip_offering_id" required>
-                  <option value="">Choose charter offering</option>
+                  <option value="">Choose charter type</option>
                   {offerings.map((offering) => (
                     <option key={offering.id} value={offering.id}>
                       {offering.title}
@@ -421,8 +421,8 @@ function DayActionModal({
                   ))}
                 </select>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input className={inputClass} name="start_time" required type="time" />
-                  <input className={inputClass} name="end_time" required type="time" />
+                  <input className={inputClass} name="start_time" required step={900} type="time" />
+                  <input className={inputClass} name="end_time" required step={900} type="time" />
                 </div>
                 <input className={inputClass} name="label" placeholder="Morning trip" />
                 <FormMessage state={dateWindowState} />
@@ -461,8 +461,8 @@ function DayActionModal({
                 <form action={blockoffAction} className="grid gap-3 border-t border-slate-200 pt-3">
                   <input name="date" type="hidden" value={selectedDay.date} />
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <input className={inputClass} name="start_time" required type="time" />
-                    <input className={inputClass} name="end_time" required type="time" />
+                    <input className={inputClass} name="start_time" required step={900} type="time" />
+                    <input className={inputClass} name="end_time" required step={900} type="time" />
                   </div>
                   <input
                     className={inputClass}
@@ -484,7 +484,7 @@ function DayActionModal({
               </summary>
               <form action={windowAction} className="mt-3 grid gap-3">
                 <select className={inputClass} name="trip_offering_id" required>
-                  <option value="">Choose offering</option>
+                  <option value="">Choose charter type</option>
                   {offerings.map((offering) => (
                     <option key={offering.id} value={offering.id}>
                       {offering.title}
@@ -499,8 +499,8 @@ function DayActionModal({
                   ))}
                 </select>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input className={inputClass} name="start_time" required type="time" />
-                  <input className={inputClass} name="end_time" type="time" />
+                  <input className={inputClass} name="start_time" required step={900} type="time" />
+                  <input className={inputClass} name="end_time" step={900} type="time" />
                 </div>
                 <input className={inputClass} name="label" placeholder="Every Tuesday morning" />
                 <FormMessage state={windowState} />
@@ -548,12 +548,12 @@ function DayActionModal({
           <section className="rounded-md border border-slate-200 bg-white/60 p-3">
             <details>
               <summary className="cursor-pointer font-semibold text-slate-950">
-                Manage default offerings
+                Create new charter type
               </summary>
               <div className="mt-3 grid gap-2">
                 {offerings.length === 0 ? (
                   <p className="text-sm text-slate-600">
-                    Add reusable charter options to quick-select from the calendar.
+                    Add reusable charter types to quick-select from the calendar.
                   </p>
                 ) : (
                   offerings.map((offering) => (
@@ -596,7 +596,7 @@ function DayActionModal({
                   className="btn-primary-ledger h-10 rounded-md px-3 text-sm font-semibold disabled:bg-slate-400"
                   disabled={offeringPending}
                 >
-                  {offeringPending ? "Saving..." : "Add default offering"}
+                  {offeringPending ? "Saving..." : "Save Charter Type"}
                 </button>
               </form>
             </details>

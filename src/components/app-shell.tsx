@@ -36,7 +36,7 @@ export async function AppShell({
 
   return (
     <div className="app-background text-slate-950">
-      <header className="app-content sticky top-0 z-20 border-b border-[#f0b429]/60 bg-[#071827]/95 text-[#f8f3e8] shadow-[0_14px_32px_rgba(7,24,39,0.32)] backdrop-blur">
+      <header className="app-content sticky top-0 !z-50 border-b border-[#f0b429]/60 bg-[#071827]/95 text-[#f8f3e8] shadow-[0_14px_32px_rgba(7,24,39,0.32)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
             <Link
@@ -90,7 +90,7 @@ export async function AppShell({
               >
                 Tackle Box
               </Link>
-              <div className="invisible absolute left-0 top-full z-20 w-60 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 normal-case tracking-normal text-[#f8f3e8] shadow-2xl transition-[visibility,transform] group-hover:visible group-focus-within:visible">
+              <div className="invisible absolute left-0 top-full !z-50 w-60 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 normal-case tracking-normal text-[#f8f3e8] shadow-2xl transition-[visibility,transform] group-hover:visible group-focus-within:visible">
                 <Link
                   className="block rounded px-3 py-2 hover:bg-[#0b1f33] hover:text-[#f0b429]"
                   href="/tackle-box/field-tested"
@@ -104,7 +104,7 @@ export async function AppShell({
                   >
                     Sailor Talk
                   </Link>
-                  <div className="invisible absolute left-full top-0 z-30 ml-2 w-52 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 shadow-2xl transition-[visibility,transform] group-hover/sailor:visible group-focus-within/sailor:visible">
+                  <div className="invisible absolute left-full top-0 !z-[60] ml-2 w-52 rounded-md border border-[#c8922e]/60 bg-[#071827] p-2 shadow-2xl transition-[visibility,transform] group-hover/sailor:visible group-focus-within/sailor:visible">
                     <Link
                       className="block rounded px-3 py-2 hover:bg-[#0b1f33] hover:text-[#f0b429]"
                       href="/tackle-box/sailor-talk/regional-insights"

@@ -131,10 +131,11 @@ export function FloridaRegionDiscovery({
     null,
   );
   const [speciesQuery, setSpeciesQuery] = useState("");
-  const [selectedSpeciesSlugs, setSelectedSpeciesSlugs] = useState<string[]>(
+  const [activeSuggestedSpeciesSlugs, setActiveSuggestedSpeciesSlugs] = useState<string[]>(
     initialSpeciesSlug ? [initialSpeciesSlug] : [],
   );
-  const [disabledSpeciesSlugs, setDisabledSpeciesSlugs] = useState<string[]>([]);
+  const [manualSpeciesSlugs, setManualSpeciesSlugs] = useState<string[]>([]);
+  const [disabledManualSpeciesSlugs, setDisabledManualSpeciesSlugs] = useState<string[]>([]);
   const [selectedCharterTypes, setSelectedCharterTypes] = useState<string[]>([]);
   const [charterQuery, setCharterQuery] = useState("");
 
@@ -234,9 +235,13 @@ export function FloridaRegionDiscovery({
     ? floridaRegionMapConfig.find((region) => region.slug === selectedRegionSlug)
     : undefined;
   const hoveredRegion = hoveredSlug ? derived.regionBySlug.get(hoveredSlug) : undefined;
-  const activeSpeciesSlugs = selectedSpeciesSlugs.filter(
-    (slug) => !disabledSpeciesSlugs.includes(slug),
+  const activeManualSpeciesSlugs = manualSpeciesSlugs.filter(
+    (slug) => !disabledManualSpeciesSlugs.includes(slug),
   );
+  const activeSpeciesSlugs = [
+    ...activeSuggestedSpeciesSlugs,
+    ...activeManualSpeciesSlugs,
+  ];
   const activeSpeciesIds = activeSpeciesSlugs
     .map((slug) => derived.speciesBySlug.get(slug)?.id)
     .filter((id): id is string => Boolean(id));
@@ -339,7 +344,6 @@ export function FloridaRegionDiscovery({
   });
 
   const suggestedSpecies = data.species
-    .filter((species) => !selectedSpeciesSlugs.includes(species.slug))
     .filter((species) => {
       if (!speciesQuery.trim()) {
         return popularSpecies.includes(species.slug);
@@ -363,16 +367,26 @@ export function FloridaRegionDiscovery({
     ? derived.childrenByParent.get(selectedRegion.id) ?? []
     : [];
 
-  function toggleSpecies(slug: string) {
-    setSelectedSpeciesSlugs((current) =>
+  function toggleSuggestedSpecies(slug: string) {
+    setActiveSuggestedSpeciesSlugs((current) =>
+      current.includes(slug)
+        ? current.filter((item) => item !== slug)
+        : [...current, slug],
+    );
+  }
+
+  function addManualSpecies(slug: string) {
+    setManualSpeciesSlugs((current) =>
       current.includes(slug) ? current : [...current, slug],
     );
-    setDisabledSpeciesSlugs((current) => current.filter((item) => item !== slug));
+    setDisabledManualSpeciesSlugs((current) =>
+      current.filter((item) => item !== slug),
+    );
     setSpeciesQuery("");
   }
 
-  function toggleSpeciesEnabled(slug: string) {
-    setDisabledSpeciesSlugs((current) =>
+  function toggleManualSpeciesEnabled(slug: string) {
+    setDisabledManualSpeciesSlugs((current) =>
       current.includes(slug)
         ? current.filter((item) => item !== slug)
         : [...current, slug],
@@ -380,8 +394,9 @@ export function FloridaRegionDiscovery({
   }
 
   function deselectAllSpecies() {
-    setSelectedSpeciesSlugs([]);
-    setDisabledSpeciesSlugs([]);
+    setActiveSuggestedSpeciesSlugs([]);
+    setManualSpeciesSlugs([]);
+    setDisabledManualSpeciesSlugs([]);
     setSpeciesQuery("");
   }
 
@@ -508,7 +523,7 @@ export function FloridaRegionDiscovery({
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {(hoveredRegion ?? activeViewRegion)?.description ||
-                "Choose a Florida fishing region to zoom into local ports, launch areas, and bookable charter options."}
+                "Choose a Florida fishing region to focus local ports, launch areas, and bookable charter options."}
             </p>
 
             <div className="mt-5 border-t border-slate-200 pt-4">
@@ -527,23 +542,42 @@ export function FloridaRegionDiscovery({
                 value={speciesQuery}
               />
               <div className="mt-3 flex flex-wrap gap-2">
-                {suggestedSpecies.map((species) => (
-                  <button
-                    className="rounded-full border border-slate-200 bg-white/60 px-3 py-1.5 text-sm font-semibold transition hover:border-cyan-700"
-                    key={species.id}
-                    onClick={() => toggleSpecies(species.slug)}
-                    type="button"
-                  >
-                    {species.common_name}
-                  </button>
-                ))}
+                {suggestedSpecies.map((species) => {
+                  const isSuggested = popularSpecies.includes(species.slug);
+                  const isActive = activeSuggestedSpeciesSlugs.includes(species.slug);
+                  const isManual = manualSpeciesSlugs.includes(species.slug);
+
+                  return (
+                    <button
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                        isActive
+                          ? "border-[#071827] bg-[#071827] text-[#f0b429]"
+                          : isManual
+                            ? "border-cyan-700 bg-cyan-50 text-cyan-900"
+                            : "border-slate-200 bg-white/60 hover:border-cyan-700"
+                      }`}
+                      key={species.id}
+                      onClick={() =>
+                        isSuggested
+                          ? toggleSuggestedSpecies(species.slug)
+                          : addManualSpecies(species.slug)
+                      }
+                      type="button"
+                    >
+                      {species.common_name}
+                    </button>
+                  );
+                })}
               </div>
 
-              {selectedSpeciesSlugs.length > 0 && (
+              {(manualSpeciesSlugs.length > 0 ||
+                activeSuggestedSpeciesSlugs.length > 0) && (
                 <div className="mt-4 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
-                      Selected fish
+                      {manualSpeciesSlugs.length > 0
+                        ? "Selected fish"
+                        : "Active fish"}
                     </p>
                     <button
                       className="text-xs font-bold uppercase tracking-[0.08em] text-cyan-800 transition hover:text-slate-950"
@@ -553,9 +587,15 @@ export function FloridaRegionDiscovery({
                       Deselect all
                     </button>
                   </div>
-                  {selectedSpeciesSlugs.map((slug) => {
+                  {manualSpeciesSlugs.length === 0 && (
+                    <p className="text-sm leading-6 text-slate-600">
+                      Suggested fish are highlighted above. Use search to add
+                      fish as checkbox filters.
+                    </p>
+                  )}
+                  {manualSpeciesSlugs.map((slug) => {
                     const species = derived.speciesBySlug.get(slug);
-                    const disabled = disabledSpeciesSlugs.includes(slug);
+                    const disabled = disabledManualSpeciesSlugs.includes(slug);
 
                     if (!species) {
                       return null;
@@ -569,7 +609,7 @@ export function FloridaRegionDiscovery({
                         <span>{species.common_name}</span>
                         <input
                           checked={!disabled}
-                          onChange={() => toggleSpeciesEnabled(slug)}
+                          onChange={() => toggleManualSpeciesEnabled(slug)}
                           type="checkbox"
                         />
                       </label>
@@ -583,7 +623,7 @@ export function FloridaRegionDiscovery({
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <aside className="ledger-card rounded-lg p-4">
+        <aside className="ledger-card self-start rounded-lg p-4">
           <p className="ledger-label text-sm font-semibold">Trip filters</p>
           <h2 className="mt-2 text-2xl font-semibold">Charter type</h2>
 

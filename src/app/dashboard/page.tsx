@@ -42,14 +42,9 @@ const workspaceLinks = [
     title: "Booking Calendar",
   },
   {
-    body: "Browse the public region pages that organize discovery and directory listings.",
+    body: "Search Florida waters by region, fish, charter type, and bookable captain.",
     href: "/regions",
-    title: "Regions",
-  },
-  {
-    body: "See the species taxonomy behind documented catch history and search.",
-    href: "/species",
-    title: "Species",
+    title: "Regions Discovery",
   },
   {
     body: "Invite first mates to help collect photos, notes, catches, and voice logs.",
@@ -378,7 +373,7 @@ export default async function DashboardPage() {
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {workspaceLinks
-            .filter((item) => businessContext || ["/regions", "/species"].includes(item.href))
+            .filter((item) => businessContext || item.href === "/regions")
             .map((item) => (
               <Link
                 className="rounded-md border border-slate-200 bg-white/55 p-3 transition hover:border-cyan-700"

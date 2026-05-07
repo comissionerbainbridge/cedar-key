@@ -74,9 +74,6 @@ export async function AppShell({
             <Link className="transition hover:text-[#f0b429]" href="/regions">
               Regions
             </Link>
-            <Link className="transition hover:text-[#f0b429]" href="/species">
-              Species
-            </Link>
             <div className="group relative">
               <Link
                 className="inline-flex py-2 transition hover:text-[#f0b429]"

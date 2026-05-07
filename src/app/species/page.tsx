@@ -12,12 +12,18 @@ export default async function SpeciesPage() {
         <section className="page-hero">
           <p className="ledger-label text-sm font-semibold">Species</p>
           <h1 className="mt-2 text-4xl font-semibold">
-            Search by the fish customers want.
+            Species now power regional discovery.
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            Species pages prepare CatchLedger for discovery by fish, region,
-            documented catches, and trip offerings.
+            Search for fish inside Regions to highlight where they are commonly
+            targeted and which captains offer matching trips.
           </p>
+          <Link
+            className="btn-primary-ledger mt-4 inline-flex rounded-md px-4 py-2 text-sm font-semibold"
+            href="/regions"
+          >
+            Open Regions discovery
+          </Link>
         </section>
         <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {species.map((item) => (

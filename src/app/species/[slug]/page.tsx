@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getSpeciesBySlug } from "@/lib/services/discovery-service";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,12 +24,18 @@ export default async function SpeciesDetailPage({
             {species.description ||
               "CatchLedger will connect this species to regions, documented captain proof, and bookable charter offerings."}
           </p>
+          <Link
+            className="btn-primary-ledger mt-4 inline-flex rounded-md px-4 py-2 text-sm font-semibold"
+            href={`/regions?species=${species.slug}`}
+          >
+            Find regions for {species.common_name}
+          </Link>
         </section>
         <section className="ledger-card mt-6 rounded-lg p-4">
           <h2 className="text-2xl font-semibold">Discovery foundation</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            This page is ready for regional captain lookup and documented catch
-            history once more businesses are assigned to regions and species.
+            Species-specific lookup now belongs in Regions so Anglers can combine
+            fish, water, charter type, and bookable captain results in one place.
           </p>
         </section>
       </div>

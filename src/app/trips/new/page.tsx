@@ -4,8 +4,8 @@ export default async function NewTripPage() {
   return (
     <div className="space-y-6">
       <section className="page-hero">
-        <Link className="text-sm font-medium text-cyan-800" href="/trips">
-          Back to trips
+        <Link className="text-sm font-medium text-cyan-800" href="/proof-library">
+          Back to Ledger
         </Link>
         <p className="mt-4 ledger-label text-sm font-semibold">
           New trip

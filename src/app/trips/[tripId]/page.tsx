@@ -106,7 +106,7 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
       <section className="page-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link className="text-sm font-medium text-cyan-800" href="/proof-library">
-            Back to trip ledger
+            Back to Ledger
           </Link>
           <p className="mt-4 ledger-label text-sm font-semibold">
             Trip detail

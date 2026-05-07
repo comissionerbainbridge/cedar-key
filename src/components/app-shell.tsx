@@ -57,11 +57,8 @@ export async function AppShell({
             </Link>
             {businessContext && (
               <>
-                <Link className="transition hover:text-[#f0b429]" href="/trips">
-                  Trips
-                </Link>
-                <Link className="transition hover:text-[#f0b429]" href="/content">
-                  Content
+                <Link className="transition hover:text-[#f0b429]" href="/proof-library">
+                  Ledger
                 </Link>
                 <Link className="transition hover:text-[#f0b429]" href="/customers">
                   Customers

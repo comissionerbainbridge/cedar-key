@@ -164,7 +164,7 @@ export default async function DashboardPage() {
                 className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
                 href="/proof-library"
               >
-                Open ledger
+                Open Ledger
               </Link>
               <Link
                 className="btn-secondary-ledger flex h-12 items-center justify-center rounded-md px-5 text-base font-semibold"
@@ -260,7 +260,7 @@ export default async function DashboardPage() {
         <div className="ledger-card rounded-lg p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Recent trips</h2>
-            <Link className="text-sm font-medium text-cyan-800" href="/trips">
+            <Link className="text-sm font-medium text-cyan-800" href="/proof-library">
               View all
             </Link>
           </div>
@@ -304,12 +304,12 @@ export default async function DashboardPage() {
 
         <div className="ledger-card rounded-lg p-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">Recent ledger</h2>
+            <h2 className="text-xl font-semibold">Recent Ledger</h2>
             <Link
               className="text-sm font-medium text-cyan-800"
               href="/proof-library"
             >
-              Open ledger
+              Open Ledger
             </Link>
           </div>
           {recentProof.length === 0 ? (

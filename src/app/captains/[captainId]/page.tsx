@@ -200,9 +200,9 @@ export default async function CaptainProfilePage({
             {isOwnProfile && (
               <Link
                 className="btn-secondary-ledger flex h-10 items-center rounded-md px-4 text-sm font-semibold"
-                href="/trips"
+                href="/proof-library"
               >
-                Publish from trips
+                Open Ledger
               </Link>
             )}
           </div>

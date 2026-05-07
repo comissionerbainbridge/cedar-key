@@ -53,12 +53,14 @@ export default async function ProofLibraryPage({
       <section className="page-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="ledger-label text-sm font-semibold">
-            Trip ledger
+            Ledger
           </p>
-          <h1 className="mt-2 text-3xl font-semibold">Reusable trip records.</h1>
+          <h1 className="mt-2 text-3xl font-semibold">
+            Trips, proof, and content drafts.
+          </h1>
           <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">
-            Search trips by species, vessel, posting status, media, and draft
-            readiness.
+            Search the records that power customer history, media proof,
+            generated drafts, and published captain activity.
           </p>
         </div>
         <Link
@@ -75,7 +77,8 @@ export default async function ProofLibraryPage({
         <section className="ledger-card rounded-lg border-dashed p-6 text-center">
           <h2 className="text-xl font-semibold">No matching proof yet.</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Adjust filters or log more trips with media and generated drafts.
+            Adjust filters or log more trips with media, catch details, and
+            generated drafts.
           </p>
         </section>
       ) : (

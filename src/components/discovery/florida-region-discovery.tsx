@@ -2,97 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import {
+  commonCharterTypes,
+  floridaRegionMapConfig,
+} from "@/components/discovery/florida-map-config";
+import { FloridaLeafletMap } from "@/components/discovery/florida-leaflet-map";
 import type {
   DiscoveryOffering,
   DiscoveryRegionSpecies,
   PublicBusiness,
   RegionDiscoveryData,
 } from "@/lib/services/discovery-service";
-import type { Region, Species } from "@/lib/services/taxonomy-service";
-
-type MapRegion = {
-  slug: string;
-  shortName: string;
-  prizedCatch: string;
-  path: string;
-  label: { x: number; y: number };
-  viewBox: string;
-};
-
-const mapRegions: MapRegion[] = [
-  {
-    slug: "panhandle",
-    shortName: "Panhandle",
-    prizedCatch: "Bull redfish",
-    path: "M27 104 L170 101 L180 118 L169 143 L92 150 L53 141 L24 126 Z",
-    label: { x: 92, y: 126 },
-    viewBox: "12 80 190 92",
-  },
-  {
-    slug: "big-bend-nature-coast",
-    shortName: "Big Bend",
-    prizedCatch: "Scallop run",
-    path: "M174 111 L219 139 L232 184 L219 224 L190 244 L158 181 Z",
-    label: { x: 198, y: 178 },
-    viewBox: "140 96 115 165",
-  },
-  {
-    slug: "tampa-bay-west-central",
-    shortName: "Tampa Bay",
-    prizedCatch: "Tarpon",
-    path: "M193 246 L229 226 L255 255 L267 314 L244 346 L210 323 L190 282 Z",
-    label: { x: 230, y: 288 },
-    viewBox: "176 216 108 148",
-  },
-  {
-    slug: "sarasota-charlotte-harbor",
-    shortName: "Sarasota",
-    prizedCatch: "Snook",
-    path: "M244 348 L269 320 L292 366 L286 421 L257 423 L232 383 Z",
-    label: { x: 263, y: 378 },
-    viewBox: "218 314 92 126",
-  },
-  {
-    slug: "southwest-everglades",
-    shortName: "Southwest",
-    prizedCatch: "Permit",
-    path: "M258 426 L290 426 L310 474 L291 513 L252 500 L230 457 Z",
-    label: { x: 273, y: 466 },
-    viewBox: "218 408 112 126",
-  },
-  {
-    slug: "florida-keys",
-    shortName: "Keys",
-    prizedCatch: "Bonefish",
-    path: "M258 504 L293 519 L333 527 L349 522 L338 509 L297 500 L264 488 Z",
-    label: { x: 311, y: 512 },
-    viewBox: "246 478 112 62",
-  },
-  {
-    slug: "northeast-first-coast",
-    shortName: "First Coast",
-    prizedCatch: "King mackerel",
-    path: "M218 106 L276 123 L295 193 L276 243 L239 210 L225 150 Z",
-    label: { x: 258, y: 171 },
-    viewBox: "204 92 106 170",
-  },
-  {
-    slug: "space-coast-central-east",
-    shortName: "Space Coast",
-    prizedCatch: "Cobia",
-    path: "M276 246 L301 203 L323 297 L312 369 L292 366 L268 314 Z",
-    label: { x: 299, y: 304 },
-    viewBox: "258 194 82 190",
-  },
-  {
-    slug: "southeast-gold-coast",
-    shortName: "Gold Coast",
-    prizedCatch: "Sailfish",
-    path: "M292 369 L314 371 L324 464 L307 490 L289 456 Z",
-    label: { x: 307, y: 420 },
-    viewBox: "278 354 62 152",
-  },
-];
+import type { Region } from "@/lib/services/taxonomy-service";
 
 const popularSpecies = [
   "redfish",
@@ -118,8 +39,7 @@ function parseCharterTypes(value: unknown) {
 
   if (typeof value === "string") {
     try {
-      const parsed = JSON.parse(value);
-      return parseCharterTypes(parsed);
+      return parseCharterTypes(JSON.parse(value));
     } catch {
       return value
         .split(",")
@@ -154,7 +74,10 @@ function formatDuration(minutes: number) {
   return remainder === 0 ? `${hours} hr` : `${hours} hr ${remainder} min`;
 }
 
-function getDescendantIds(regionId: string, childrenByParent: Map<string, Region[]>) {
+function getDescendantIds(
+  regionId: string,
+  childrenByParent: Map<string, Region[]>,
+) {
   const ids = new Set([regionId]);
   const stack = [...(childrenByParent.get(regionId) ?? [])];
 
@@ -182,13 +105,18 @@ function locationLabel(region: Region | undefined) {
     : region.name;
 }
 
-function projectFloridaPoint(region: Region) {
-  const longitude = region.longitude ?? -82.6;
-  const latitude = region.latitude ?? 28.2;
-  const x = 28 + ((longitude + 87.55) / 7.55) * 300;
-  const y = 520 - ((latitude - 24.45) / 6.35) * 420;
+function mergeCharterTypes(discoveredTypes: string[]) {
+  const uniqueTypes = new Map<string, string>();
 
-  return { x, y };
+  for (const type of [...commonCharterTypes, ...discoveredTypes]) {
+    const normalized = normalize(type);
+
+    if (normalized && !uniqueTypes.has(normalized)) {
+      uniqueTypes.set(normalized, type);
+    }
+  }
+
+  return [...uniqueTypes.values()];
 }
 
 export function FloridaRegionDiscovery({
@@ -196,8 +124,12 @@ export function FloridaRegionDiscovery({
   data,
 }: Readonly<{ data: RegionDiscoveryData; initialSpeciesSlug?: string }>) {
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [selectedRegionSlug, setSelectedRegionSlug] = useState<string | null>(null);
-  const [selectedLocationSlug, setSelectedLocationSlug] = useState<string | null>(null);
+  const [selectedRegionSlug, setSelectedRegionSlug] = useState<string | null>(
+    null,
+  );
+  const [selectedLocationSlug, setSelectedLocationSlug] = useState<string | null>(
+    null,
+  );
   const [speciesQuery, setSpeciesQuery] = useState("");
   const [selectedSpeciesSlugs, setSelectedSpeciesSlugs] = useState<string[]>(
     initialSpeciesSlug ? [initialSpeciesSlug] : [],
@@ -207,10 +139,16 @@ export function FloridaRegionDiscovery({
   const [charterQuery, setCharterQuery] = useState("");
 
   const derived = useMemo(() => {
-    const regionBySlug = new Map(data.regions.map((region) => [region.slug, region]));
+    const regionBySlug = new Map(
+      data.regions.map((region) => [region.slug, region]),
+    );
     const regionById = new Map(data.regions.map((region) => [region.id, region]));
-    const speciesById = new Map(data.species.map((species) => [species.id, species]));
-    const speciesBySlug = new Map(data.species.map((species) => [species.slug, species]));
+    const speciesById = new Map(
+      data.species.map((species) => [species.id, species]),
+    );
+    const speciesBySlug = new Map(
+      data.species.map((species) => [species.slug, species]),
+    );
     const childrenByParent = new Map<string, Region[]>();
 
     for (const region of data.regions) {
@@ -274,7 +212,7 @@ export function FloridaRegionDiscovery({
 
     return {
       businessRegionIds,
-      charterTypes: [...charterTypes].filter(Boolean).sort(),
+      charterTypes: mergeCharterTypes([...charterTypes].filter(Boolean).sort()),
       childrenByParent,
       offeringsByBusiness,
       regionById,
@@ -293,8 +231,9 @@ export function FloridaRegionDiscovery({
     : undefined;
   const activeViewRegion = selectedLocation ?? selectedRegion;
   const selectedRegionConfig = selectedRegionSlug
-    ? mapRegions.find((region) => region.slug === selectedRegionSlug)
+    ? floridaRegionMapConfig.find((region) => region.slug === selectedRegionSlug)
     : undefined;
+  const hoveredRegion = hoveredSlug ? derived.regionBySlug.get(hoveredSlug) : undefined;
   const activeSpeciesSlugs = selectedSpeciesSlugs.filter(
     (slug) => !disabledSpeciesSlugs.includes(slug),
   );
@@ -331,27 +270,11 @@ export function FloridaRegionDiscovery({
     return activeSpeciesIds.every((id) => speciesIds.has(id));
   };
 
-  const topSpeciesForRegion = (region: Region | undefined) => {
-    if (!region) {
-      return [];
-    }
-
-    const descendantIds = getDescendantIds(region.id, derived.childrenByParent);
-    const speciesIds: string[] = [];
-
-    for (const id of descendantIds) {
-      for (const item of derived.regionSpeciesByRegion.get(id) ?? []) {
-        if (!speciesIds.includes(item.species_id)) {
-          speciesIds.push(item.species_id);
-        }
-      }
-    }
-
-    return speciesIds
-      .map((id) => derived.speciesById.get(id))
-      .filter((species): species is Species => Boolean(species))
-      .slice(0, 3);
-  };
+  const matchingRegionSlugs = new Set(
+    floridaRegionMapConfig
+      .filter((config) => regionMatchesFish(derived.regionBySlug.get(config.slug)))
+      .map((config) => config.slug),
+  );
 
   const businessMatchesRegion = (business: PublicBusiness) => {
     const ids = derived.businessRegionIds.get(business.id);
@@ -373,7 +296,11 @@ export function FloridaRegionDiscovery({
     }
 
     return offerings.some((offering) => {
-      const fields = [offering.title, offering.charter_type ?? "", offering.description ?? ""]
+      const fields = [
+        offering.title,
+        offering.charter_type ?? "",
+        offering.description ?? "",
+      ]
         .join(" ")
         .toLowerCase();
 
@@ -405,7 +332,8 @@ export function FloridaRegionDiscovery({
 
     return (
       listingRegionMatch &&
-      (selected.length === 0 || selected.some((type) => charterText.includes(type))) &&
+      (selected.length === 0 ||
+        selected.some((type) => charterText.includes(type))) &&
       (query.length === 0 || charterText.includes(query))
     );
   });
@@ -431,16 +359,6 @@ export function FloridaRegionDiscovery({
     })
     .slice(0, 10);
 
-  const activeMapConfig = selectedRegionConfig;
-  const hoveredRegion = hoveredSlug ? derived.regionBySlug.get(hoveredSlug) : undefined;
-  const hoveredConfig = hoveredSlug
-    ? mapRegions.find((region) => region.slug === hoveredSlug)
-    : undefined;
-  const viewBox = selectedLocation
-    ? activeMapConfig?.viewBox ?? "0 70 360 480"
-    : selectedRegion
-      ? activeMapConfig?.viewBox ?? "0 70 360 480"
-      : "0 70 360 480";
   const childLocations = selectedRegion
     ? derived.childrenByParent.get(selectedRegion.id) ?? []
     : [];
@@ -459,6 +377,12 @@ export function FloridaRegionDiscovery({
         ? current.filter((item) => item !== slug)
         : [...current, slug],
     );
+  }
+
+  function deselectAllSpecies() {
+    setSelectedSpeciesSlugs([]);
+    setDisabledSpeciesSlugs([]);
+    setSpeciesQuery("");
   }
 
   function toggleCharterType(type: string) {
@@ -513,7 +437,7 @@ export function FloridaRegionDiscovery({
       </section>
 
       <section className="ledger-card overflow-hidden rounded-lg">
-        <div className="grid gap-0 lg:grid-cols-[minmax(0,1.3fr)_20rem]">
+        <div className="grid gap-0 lg:grid-cols-[minmax(0,1.45fr)_22rem]">
           <div className="border-b border-slate-200 p-4 lg:border-b-0 lg:border-r">
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               <button
@@ -556,124 +480,18 @@ export function FloridaRegionDiscovery({
               )}
             </div>
 
-            <div className="mt-4 rounded-lg border border-slate-200 bg-[#dbe8dc] p-2">
-              <svg
-                aria-label="Florida regions map"
-                className="h-[28rem] w-full"
-                role="img"
-                viewBox={viewBox}
-              >
-                <rect fill="#dbe8dc" height="620" width="420" x="-20" y="20" />
-                <path
-                  d="M28 102 L176 99 L226 126 L279 122 L302 188 L326 303 L327 416 L350 524 L292 529 L235 496 L207 426 L188 302 L158 184 L70 153 L24 128 Z"
-                  fill="#eef4e8"
-                  stroke="#6f6048"
-                  strokeWidth="2"
-                />
-                {mapRegions.map((regionConfig) => {
-                  const region = derived.regionBySlug.get(regionConfig.slug);
-                  const isSelected = selectedRegionSlug === regionConfig.slug;
-                  const isHovered = hoveredSlug === regionConfig.slug;
-                  const fishMatch = regionMatchesFish(region);
-                  const captainCount = data.businesses.filter((business) => {
-                    const ids = derived.businessRegionIds.get(business.id);
-                    const regionIds = region
-                      ? getDescendantIds(region.id, derived.childrenByParent)
-                      : new Set<string>();
-
-                    return ids ? [...ids].some((id) => regionIds.has(id)) : false;
-                  }).length;
-
-                  return (
-                    <g key={regionConfig.slug}>
-                      <path
-                        aria-label={region?.name ?? regionConfig.shortName}
-                        d={regionConfig.path}
-                        fill={
-                          isSelected
-                            ? "#f0b429"
-                            : fishMatch && activeSpeciesSlugs.length > 0
-                              ? "#8fb89f"
-                              : "#c7b18a"
-                        }
-                        opacity={!fishMatch && activeSpeciesSlugs.length > 0 ? 0.34 : 0.92}
-                        role="button"
-                        stroke={isHovered || isSelected ? "#071827" : "#6f6048"}
-                        strokeWidth={isHovered || isSelected ? 3 : 1.4}
-                        tabIndex={0}
-                        onClick={() => selectRegion(regionConfig.slug)}
-                        onFocus={() => setHoveredSlug(regionConfig.slug)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            selectRegion(regionConfig.slug);
-                          }
-                        }}
-                        onMouseEnter={() => setHoveredSlug(regionConfig.slug)}
-                        onMouseLeave={() => setHoveredSlug(null)}
-                      />
-                      <text
-                        fill="#071827"
-                        fontSize="9"
-                        fontWeight="700"
-                        pointerEvents="none"
-                        textAnchor="middle"
-                        x={regionConfig.label.x}
-                        y={regionConfig.label.y}
-                      >
-                        {regionConfig.shortName}
-                      </text>
-                      {captainCount > 0 && (
-                        <circle
-                          cx={regionConfig.label.x + 31}
-                          cy={regionConfig.label.y - 14}
-                          fill="#071827"
-                          r="8"
-                        />
-                      )}
-                      {captainCount > 0 && (
-                        <text
-                          fill="#f8f3e8"
-                          fontSize="8"
-                          fontWeight="800"
-                          pointerEvents="none"
-                          textAnchor="middle"
-                          x={regionConfig.label.x + 31}
-                          y={regionConfig.label.y - 11}
-                        >
-                          {captainCount}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-                {childLocations.map((location) => (
-                  <g key={location.id}>
-                    <circle
-                      cx={projectFloridaPoint(location).x}
-                      cy={projectFloridaPoint(location).y}
-                      fill={
-                        selectedLocationSlug === location.slug ? "#071827" : "#f8f3e8"
-                      }
-                      r="7"
-                      stroke="#f0b429"
-                      strokeWidth="2"
-                      onClick={() => setSelectedLocationSlug(location.slug)}
-                    />
-                    <text
-                      fill="#071827"
-                      fontSize="8"
-                      fontWeight="700"
-                      pointerEvents="none"
-                      textAnchor="middle"
-                      x={projectFloridaPoint(location).x}
-                      y={projectFloridaPoint(location).y + 16}
-                    >
-                      {location.name}
-                    </text>
-                  </g>
-                ))}
-              </svg>
+            <div className="mt-4">
+              <FloridaLeafletMap
+                childLocations={childLocations}
+                hoveredSlug={hoveredSlug}
+                matchingRegionSlugs={matchingRegionSlugs}
+                regionConfigs={floridaRegionMapConfig}
+                selectedLocationSlug={selectedLocationSlug}
+                selectedRegionSlug={selectedRegionSlug}
+                onHoverRegion={setHoveredSlug}
+                onSelectLocation={setSelectedLocationSlug}
+                onSelectRegion={selectRegion}
+              />
             </div>
           </div>
 
@@ -692,30 +510,73 @@ export function FloridaRegionDiscovery({
               {(hoveredRegion ?? activeViewRegion)?.description ||
                 "Choose a Florida fishing region to zoom into local ports, launch areas, and bookable charter options."}
             </p>
-            <div className="mt-4 grid gap-2 text-sm">
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <p className="font-bold">{filteredBusinesses.length}</p>
-                <p className="text-slate-600">captains and businesses in view</p>
+
+            <div className="mt-5 border-t border-slate-200 pt-4">
+              <label
+                className="block text-sm font-semibold"
+                htmlFor="species-search"
+              >
+                Fish search
+              </label>
+              <input
+                className="mt-2 h-11 w-full rounded-md border border-slate-200 px-3"
+                id="species-search"
+                onChange={(event) => setSpeciesQuery(event.target.value)}
+                placeholder="Search species"
+                type="search"
+                value={speciesQuery}
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                {suggestedSpecies.map((species) => (
+                  <button
+                    className="rounded-full border border-slate-200 bg-white/60 px-3 py-1.5 text-sm font-semibold transition hover:border-cyan-700"
+                    key={species.id}
+                    onClick={() => toggleSpecies(species.slug)}
+                    type="button"
+                  >
+                    {species.common_name}
+                  </button>
+                ))}
               </div>
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <p className="font-bold">
-                  {topSpeciesForRegion(hoveredRegion ?? activeViewRegion)
-                .map((species) => species.common_name)
-                    .join(", ") ||
-                  (selectedRegionConfig
-                    ? "Apply the region seed to connect species"
-                    : "Species data coming soon")}
-                </p>
-                <p className="text-slate-600">frequent regional targets</p>
-              </div>
-              <div className="rounded-md border border-slate-200 bg-white/50 p-3">
-                <p className="font-bold">
-                  {hoveredConfig?.prizedCatch ??
-                    activeMapConfig?.prizedCatch ??
-                    "Trophy catch"}
-                </p>
-                <p className="text-slate-600">rare prized catch suggestion</p>
-              </div>
+
+              {selectedSpeciesSlugs.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
+                      Selected fish
+                    </p>
+                    <button
+                      className="text-xs font-bold uppercase tracking-[0.08em] text-cyan-800 transition hover:text-slate-950"
+                      onClick={deselectAllSpecies}
+                      type="button"
+                    >
+                      Deselect all
+                    </button>
+                  </div>
+                  {selectedSpeciesSlugs.map((slug) => {
+                    const species = derived.speciesBySlug.get(slug);
+                    const disabled = disabledSpeciesSlugs.includes(slug);
+
+                    if (!species) {
+                      return null;
+                    }
+
+                    return (
+                      <label
+                        className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white/50 px-3 py-2 text-sm font-semibold"
+                        key={slug}
+                      >
+                        <span>{species.common_name}</span>
+                        <input
+                          checked={!disabled}
+                          onChange={() => toggleSpeciesEnabled(slug)}
+                          type="checkbox"
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </aside>
         </div>
@@ -724,63 +585,12 @@ export function FloridaRegionDiscovery({
       <section className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <aside className="ledger-card rounded-lg p-4">
           <p className="ledger-label text-sm font-semibold">Trip filters</p>
-          <h2 className="mt-2 text-2xl font-semibold">Build the trip</h2>
+          <h2 className="mt-2 text-2xl font-semibold">Charter type</h2>
 
-          <label className="mt-4 block text-sm font-semibold" htmlFor="species-search">
-            Fish search
-          </label>
-          <input
-            className="mt-2 h-11 w-full rounded-md border border-slate-200 px-3"
-            id="species-search"
-            onChange={(event) => setSpeciesQuery(event.target.value)}
-            placeholder="Search species"
-            type="search"
-            value={speciesQuery}
-          />
-          <div className="mt-3 flex flex-wrap gap-2">
-            {suggestedSpecies.map((species) => (
-              <button
-                className="rounded-full border border-slate-200 bg-white/60 px-3 py-1.5 text-sm font-semibold transition hover:border-cyan-700"
-                key={species.id}
-                onClick={() => toggleSpecies(species.slug)}
-                type="button"
-              >
-                {species.common_name}
-              </button>
-            ))}
-          </div>
-
-          {selectedSpeciesSlugs.length > 0 && (
-            <div className="mt-4 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">
-                Selected fish
-              </p>
-              {selectedSpeciesSlugs.map((slug) => {
-                const species = derived.speciesBySlug.get(slug);
-                const disabled = disabledSpeciesSlugs.includes(slug);
-
-                if (!species) {
-                  return null;
-                }
-
-                return (
-                  <label
-                    className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white/50 px-3 py-2 text-sm font-semibold"
-                    key={slug}
-                  >
-                    <span>{species.common_name}</span>
-                    <input
-                      checked={!disabled}
-                      onChange={() => toggleSpeciesEnabled(slug)}
-                      type="checkbox"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          )}
-
-          <label className="mt-5 block text-sm font-semibold" htmlFor="charter-search">
+          <label
+            className="mt-4 block text-sm font-semibold"
+            htmlFor="charter-search"
+          >
             Charter search
           </label>
           <input
@@ -792,7 +602,7 @@ export function FloridaRegionDiscovery({
             value={charterQuery}
           />
           <div className="mt-3 space-y-2">
-            {derived.charterTypes.slice(0, 10).map((type) => (
+            {derived.charterTypes.map((type) => (
               <label
                 className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white/50 px-3 py-2 text-sm font-semibold"
                 key={type}
@@ -812,7 +622,7 @@ export function FloridaRegionDiscovery({
           <div className="ledger-card rounded-lg p-4">
             <p className="ledger-label text-sm font-semibold">Captains</p>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <h2 className="text-2xl font-semibold">
+              <h2 className="text-2xl font-semibold">
                 {filteredBusinesses.length} matches near{" "}
                 {activeViewRegion
                   ? locationLabel(activeViewRegion)
@@ -828,7 +638,9 @@ export function FloridaRegionDiscovery({
             {filteredBusinesses.map((business) => {
               const offerings = derived.offeringsByBusiness.get(business.id) ?? [];
               const firstOffering = offerings[0];
-              const businessRegions = [...(derived.businessRegionIds.get(business.id) ?? [])]
+              const businessRegions = [
+                ...(derived.businessRegionIds.get(business.id) ?? []),
+              ]
                 .map((id) => derived.regionById.get(id)?.name)
                 .filter(Boolean)
                 .slice(0, 2);
@@ -891,7 +703,8 @@ export function FloridaRegionDiscovery({
                     </div>
                     {firstOffering && (
                       <p className="mt-3 text-sm font-semibold">
-                        {firstOffering.title} - {formatDuration(firstOffering.duration_minutes)} -{" "}
+                        {firstOffering.title} -{" "}
+                        {formatDuration(firstOffering.duration_minutes)} -{" "}
                         {formatMoney(firstOffering.base_price)}
                       </p>
                     )}
@@ -918,7 +731,7 @@ export function FloridaRegionDiscovery({
           {filteredBusinesses.length === 0 && (
             <div className="ledger-card rounded-lg p-4 text-sm text-slate-600">
               No claimed CatchLedger businesses match this exact combination yet.
-              Try toggling one fish off or broadening the charter search.
+              Try clearing one fish or broadening the charter search.
             </div>
           )}
 

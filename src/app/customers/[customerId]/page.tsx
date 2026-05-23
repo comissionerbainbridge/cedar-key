@@ -172,6 +172,8 @@ export default async function CustomerDetailPage({
                       <img
                         alt={asset.original_filename}
                         className="aspect-square w-full object-cover transition group-hover:scale-[1.02]"
+                        decoding="async"
+                        loading="lazy"
                         src={asset.signedUrl}
                       />
                     ) : (

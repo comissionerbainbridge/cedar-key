@@ -115,6 +115,8 @@ function SuggestedMedia({
               <img
                 alt={asset.original_filename}
                 className="aspect-video w-full rounded bg-white object-cover"
+                decoding="async"
+                loading="lazy"
                 src={asset.signedUrl}
               />
             ) : (

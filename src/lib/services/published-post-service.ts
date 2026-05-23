@@ -4,6 +4,7 @@ import {
   assignOwnedRecordToBusiness,
   getActiveBusinessContext,
 } from "@/lib/services/business-service";
+import { createPreviewSignedUrl } from "@/lib/storage/media-thumbnails";
 
 type Client = SupabaseClient<Database>;
 type QueryChain = {
@@ -102,11 +103,7 @@ async function signedUrl(
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(path, 60 * 60);
-
-  return error ? null : data.signedUrl;
+  return createPreviewSignedUrl(supabase, bucket, path);
 }
 
 async function getCaptainMap(supabase: Client, captainIds: string[]) {

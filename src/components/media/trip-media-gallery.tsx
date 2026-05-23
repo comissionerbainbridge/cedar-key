@@ -47,6 +47,8 @@ function MediaPreview({ asset }: { asset: MediaAssetWithUrl }) {
     <img
       alt={asset.original_filename}
       className="aspect-video w-full rounded-md bg-slate-100 object-cover"
+      decoding="async"
+      loading="lazy"
       src={asset.signedUrl}
     />
   );

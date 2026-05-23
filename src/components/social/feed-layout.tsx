@@ -59,6 +59,8 @@ export function FeedLayout({
             <img
               alt={profile.displayName}
               className="h-16 w-16 rounded-md bg-slate-100 object-cover"
+              decoding="async"
+              loading="lazy"
               src={profile.photoUrl}
             />
           ) : (

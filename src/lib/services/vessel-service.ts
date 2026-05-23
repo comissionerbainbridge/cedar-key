@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import { createPreviewSignedUrl } from "@/lib/storage/media-thumbnails";
 
 export type Vessel = Database["public"]["Tables"]["vessels"]["Row"];
 export type VesselInsert = Database["public"]["Tables"]["vessels"]["Insert"];
@@ -43,13 +44,13 @@ export async function getActiveVesselsWithPhotoUrls(
         } satisfies VesselWithPhotoUrl;
       }
 
-      const { data, error } = await supabase.storage
-        .from(vessel.photo_storage_bucket)
-        .createSignedUrl(vessel.photo_storage_path, 60 * 60);
-
       return {
         ...vessel,
-        photoSignedUrl: error ? null : data.signedUrl,
+        photoSignedUrl: await createPreviewSignedUrl(
+          supabase,
+          vessel.photo_storage_bucket,
+          vessel.photo_storage_path,
+        ),
       } satisfies VesselWithPhotoUrl;
     }),
   );

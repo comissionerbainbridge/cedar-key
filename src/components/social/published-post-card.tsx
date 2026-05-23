@@ -60,6 +60,8 @@ export function PublishedPostCard({
         <img
           alt={post.media.original_filename}
           className="aspect-video w-full bg-slate-100 object-cover"
+          decoding="async"
+          loading="lazy"
           src={post.media.signedUrl}
         />
       ) : (
@@ -78,6 +80,8 @@ export function PublishedPostCard({
               <img
                 alt={captainName(post)}
                 className="h-10 w-10 rounded-md bg-slate-100 object-cover"
+                decoding="async"
+                loading="lazy"
                 src={post.captain.profile_photo_signed_url}
               />
             ) : (

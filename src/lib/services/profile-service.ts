@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import { createPreviewSignedUrl } from "@/lib/storage/media-thumbnails";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type ProfileUpsert = Database["public"]["Tables"]["profiles"]["Insert"];
@@ -57,11 +58,11 @@ export async function getProfilePhotoSignedUrl(
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from(profile.profile_photo_storage_bucket)
-    .createSignedUrl(profile.profile_photo_storage_path, 60 * 60);
-
-  return error ? null : data.signedUrl;
+  return createPreviewSignedUrl(
+    supabase,
+    profile.profile_photo_storage_bucket,
+    profile.profile_photo_storage_path,
+  );
 }
 
 export async function upsertProfile(supabase: Client, profile: ProfileUpsert) {

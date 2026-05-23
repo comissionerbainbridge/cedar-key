@@ -85,6 +85,7 @@ export default async function PublicVesselPage({
           <img
             alt={vessel.photo_original_filename || vessel.name}
             className="max-h-[520px] w-full rounded-lg bg-slate-100 object-cover shadow-sm"
+            decoding="async"
             src={vessel.photoSignedUrl}
           />
         )}

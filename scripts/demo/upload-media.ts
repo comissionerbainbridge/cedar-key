@@ -3,6 +3,11 @@ import { resolve } from "node:path";
 import { demoWorld } from "../../demo/content/demo-world";
 import type { DemoCatch, DemoTrip } from "../../demo/content/types";
 import {
+  buildThumbnailPath,
+  STORAGE_THUMBNAIL_CONTENT_TYPE,
+} from "../../src/lib/storage/media-thumbnails";
+import { createStorageThumbnail } from "../../src/lib/storage/thumbnail-upload";
+import {
   getDemoUsers,
   getSupabaseAdmin,
   removeDemoStorageForUser,
@@ -32,12 +37,26 @@ async function uploadPng({
   const supabase = getSupabaseAdmin();
   const file = await readFile(localPath);
   const { error } = await supabase.storage.from(bucket).upload(storagePath, file, {
+    cacheControl: "604800",
     contentType: "image/png",
     upsert: true,
   });
 
   if (error) {
     throw new Error(error.message);
+  }
+
+  const thumbnail = await createStorageThumbnail(file);
+  const { error: thumbnailError } = await supabase.storage
+    .from(bucket)
+    .upload(buildThumbnailPath(storagePath), thumbnail, {
+      cacheControl: "31536000",
+      contentType: STORAGE_THUMBNAIL_CONTENT_TYPE,
+      upsert: true,
+    });
+
+  if (thumbnailError) {
+    throw new Error(thumbnailError.message);
   }
 }
 

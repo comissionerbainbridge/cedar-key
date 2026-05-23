@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import {
+  buildThumbnailPath,
+  createPreviewSignedUrl,
+} from "@/lib/storage/media-thumbnails";
 
 export const TRIP_MEDIA_BUCKET = "trip-media";
 
@@ -87,13 +91,13 @@ export async function getMediaAssetsWithSignedUrls(
 
   return Promise.all(
     assets.map(async (asset) => {
-      const { data, error } = await supabase.storage
-        .from(asset.storage_bucket)
-        .createSignedUrl(asset.storage_path, 60 * 60);
-
       return {
         ...asset,
-        signedUrl: error ? null : data.signedUrl,
+        signedUrl: await createPreviewSignedUrl(
+          supabase,
+          asset.storage_bucket,
+          asset.storage_path,
+        ),
       };
     }),
   );
@@ -140,13 +144,13 @@ export async function getMediaAssetsForCustomer(
 
   return Promise.all(
     assets.map(async (asset) => {
-      const { data, error: signedUrlError } = await supabase.storage
-        .from(asset.storage_bucket)
-        .createSignedUrl(asset.storage_path, 60 * 60);
-
       return {
         ...asset,
-        signedUrl: signedUrlError ? null : data.signedUrl,
+        signedUrl: await createPreviewSignedUrl(
+          supabase,
+          asset.storage_bucket,
+          asset.storage_path,
+        ),
       } satisfies CustomerMediaAssetWithUrl;
     }),
   );
@@ -267,7 +271,7 @@ export async function deleteMediaAsset(
 
   const { error: storageError } = await supabase.storage
     .from(asset.storage_bucket)
-    .remove([asset.storage_path]);
+    .remove([asset.storage_path, buildThumbnailPath(asset.storage_path)]);
 
   if (storageError) {
     throw new Error(storageError.message);

@@ -52,6 +52,8 @@ export function VesselSettingsForm({ action, vessel }: VesselSettingsFormProps) 
         <img
           alt={vessel.photo_original_filename ?? vessel.name}
           className="mt-4 aspect-video w-full rounded-md bg-slate-100 object-cover"
+          decoding="async"
+          loading="lazy"
           src={vessel.photoSignedUrl}
         />
       )}

@@ -15,6 +15,7 @@ import {
   updateOwnVessel,
   VESSEL_PHOTOS_BUCKET,
 } from "@/lib/services/vessel-service";
+import { uploadStorageObjectWithThumbnail } from "@/lib/storage/thumbnail-upload";
 import { createClient } from "@/lib/supabase/server";
 
 export type SettingsFormState = {
@@ -168,16 +169,13 @@ export async function updateBusinessProfileAction(
       : {};
 
     if (profilePhoto && profilePhotoPath) {
-      const { error: uploadError } = await supabase.storage
-        .from(PROFILE_PHOTOS_BUCKET)
-        .upload(profilePhotoPath, profilePhoto, {
-          contentType: profilePhoto.type,
-          upsert: false,
-        });
-
-      if (uploadError) {
-        throw new Error(uploadError.message);
-      }
+      await uploadStorageObjectWithThumbnail({
+        bucket: PROFILE_PHOTOS_BUCKET,
+        contentType: profilePhoto.type,
+        file: profilePhoto,
+        storagePath: profilePhotoPath,
+        supabase,
+      });
     }
 
     await upsertProfile(supabase, {
@@ -266,16 +264,13 @@ export async function saveVesselAction(
         savedVesselId,
         photo.name,
       );
-      const { error: uploadError } = await supabase.storage
-        .from(VESSEL_PHOTOS_BUCKET)
-        .upload(storagePath, photo, {
-          contentType: photo.type,
-          upsert: false,
-        });
-
-      if (uploadError) {
-        throw new Error(uploadError.message);
-      }
+      await uploadStorageObjectWithThumbnail({
+        bucket: VESSEL_PHOTOS_BUCKET,
+        contentType: photo.type,
+        file: photo,
+        storagePath,
+        supabase,
+      });
 
       await updateOwnVessel(supabase, user.id, savedVesselId, {
         photo_original_filename: photo.name,

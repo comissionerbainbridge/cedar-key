@@ -20,6 +20,7 @@ import {
   ensureSoloBusinessForUser,
 } from "@/lib/services/business-service";
 import { upsertBusinessContentProfile } from "@/lib/services/content-profile-service";
+import { uploadStorageObjectWithThumbnail } from "@/lib/storage/thumbnail-upload";
 
 export type OnboardingState = {
   error?: string;
@@ -143,16 +144,13 @@ async function uploadProfilePhoto({
   }
 
   const storagePath = buildProfilePhotoPath(userId, photo.name);
-  const { error } = await supabase.storage
-    .from(PROFILE_PHOTOS_BUCKET)
-    .upload(storagePath, photo, {
-      contentType: photo.type,
-      upsert: false,
-    });
-
-  if (error) {
-    throw new Error(error.message);
-  }
+  await uploadStorageObjectWithThumbnail({
+    bucket: PROFILE_PHOTOS_BUCKET,
+    contentType: photo.type,
+    file: photo,
+    storagePath,
+    supabase,
+  });
 
   return {
     profile_photo_original_filename: photo.name,
@@ -345,16 +343,13 @@ export async function completeOnboarding(
         vessel.id,
         vesselPhoto.name,
       );
-      const { error: uploadError } = await supabase.storage
-        .from(VESSEL_PHOTOS_BUCKET)
-        .upload(storagePath, vesselPhoto, {
-          contentType: vesselPhoto.type,
-          upsert: false,
-        });
-
-      if (uploadError) {
-        throw new Error(uploadError.message);
-      }
+      await uploadStorageObjectWithThumbnail({
+        bucket: VESSEL_PHOTOS_BUCKET,
+        contentType: vesselPhoto.type,
+        file: vesselPhoto,
+        storagePath,
+        supabase,
+      });
 
       await updateOwnVessel(supabase, user.id, vessel.id, {
         photo_original_filename: vesselPhoto.name,

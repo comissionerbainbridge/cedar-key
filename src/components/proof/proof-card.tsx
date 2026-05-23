@@ -21,6 +21,8 @@ export function ProofCard({ trip }: ProofCardProps) {
         <img
           alt={trip.heroMedia.originalFilename}
           className="aspect-video w-full bg-slate-100 object-cover"
+          decoding="async"
+          loading="lazy"
           src={trip.heroMedia.signedUrl}
         />
       ) : (

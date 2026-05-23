@@ -325,6 +325,8 @@ export default async function DashboardPage() {
                     <img
                       alt={trip.heroMedia.originalFilename}
                       className="h-20 w-[88px] rounded-md bg-slate-100 object-cover"
+                      decoding="async"
+                      loading="lazy"
                       src={trip.heroMedia.signedUrl}
                     />
                   ) : (

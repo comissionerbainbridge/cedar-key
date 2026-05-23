@@ -20,6 +20,7 @@ import {
 } from "@/lib/services/media-service";
 import { createPhotoMetadataStub } from "@/lib/services/photo-metadata-service";
 import { getTripById } from "@/lib/services/trip-service";
+import { uploadStorageObjectWithThumbnail } from "@/lib/storage/thumbnail-upload";
 import { createClient } from "@/lib/supabase/server";
 
 export type CatchEntryFormState = {
@@ -117,16 +118,13 @@ async function uploadCatchPhotos({
 
     const mediaType = getMediaType(file.type);
     const storagePath = buildTripMediaPath(userId, tripId, file.name);
-    const { error: uploadError } = await supabase.storage
-      .from(TRIP_MEDIA_BUCKET)
-      .upload(storagePath, file, {
-        contentType: file.type,
-        upsert: false,
-      });
-
-    if (uploadError) {
-      throw new Error(uploadError.message);
-    }
+    await uploadStorageObjectWithThumbnail({
+      bucket: TRIP_MEDIA_BUCKET,
+      contentType: file.type,
+      file,
+      storagePath,
+      supabase,
+    });
 
     const mediaAsset = await createMediaAsset(supabase, {
       content_type: file.type || null,

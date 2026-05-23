@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import { createPreviewSignedUrl } from "@/lib/storage/media-thumbnails";
 
 type Client = SupabaseClient<Database>;
 
@@ -175,9 +176,11 @@ export async function getProofLibraryTrips(
         null;
 
       const signedUrl = hero
-        ? await supabase.storage
-            .from(hero.storage_bucket)
-            .createSignedUrl(hero.storage_path, 60 * 60)
+        ? await createPreviewSignedUrl(
+            supabase,
+            hero.storage_bucket,
+            hero.storage_path,
+          )
         : null;
 
       return {
@@ -189,7 +192,7 @@ export async function getProofLibraryTrips(
               id: hero.id,
               mediaType: hero.media_type,
               originalFilename: hero.original_filename,
-              signedUrl: signedUrl?.data?.signedUrl ?? null,
+              signedUrl,
             }
           : null,
         mediaCount: media?.length ?? 0,

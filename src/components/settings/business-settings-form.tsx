@@ -81,6 +81,8 @@ export function BusinessSettingsForm({
               <img
                 alt={profile?.captain_name || "Profile photo"}
                 className="h-24 w-24 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                decoding="async"
+                loading="lazy"
                 src={profilePhotoSignedUrl}
               />
             ) : (

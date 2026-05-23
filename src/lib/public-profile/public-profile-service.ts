@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../supabase/database.types";
+import { createPreviewSignedUrl } from "@/lib/storage/media-thumbnails";
 
 type Client = SupabaseClient<Database>;
 
@@ -27,11 +28,11 @@ async function signedVesselPhotoUrl(
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from(vessel.photo_storage_bucket)
-    .createSignedUrl(vessel.photo_storage_path, 60 * 60);
-
-  return error ? null : data.signedUrl;
+  return createPreviewSignedUrl(
+    supabase,
+    vessel.photo_storage_bucket,
+    vessel.photo_storage_path,
+  );
 }
 
 async function signedProfilePhotoUrl(
@@ -48,11 +49,11 @@ async function signedProfilePhotoUrl(
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from(profile.profile_photo_storage_bucket)
-    .createSignedUrl(profile.profile_photo_storage_path, 60 * 60);
-
-  return error ? null : data.signedUrl;
+  return createPreviewSignedUrl(
+    supabase,
+    profile.profile_photo_storage_bucket,
+    profile.profile_photo_storage_path,
+  );
 }
 
 export async function getPublicCaptainProfile(

@@ -16,7 +16,8 @@
     "demo:media": "tsx scripts/demo/upload-media.ts",
     "demo:seed": "tsx scripts/demo/seed.ts",
     "demo:reset": "tsx scripts/demo/reset.ts",
-    "demo:reseed": "tsx scripts/demo/reseed.ts"
+    "demo:reseed": "tsx scripts/demo/reseed.ts",
+    "storage:backfill-thumbnails": "tsx scripts/storage/backfill-thumbnails.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.2",

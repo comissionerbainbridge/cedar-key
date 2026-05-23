@@ -93,6 +93,7 @@ export default async function CaptainProfilePage({
                 <img
                   alt={profile.captain_name || displayName(profile)}
                   className="h-32 w-32 rounded-lg border border-slate-200 bg-slate-100 object-cover shadow-sm"
+                  decoding="async"
                   src={profile.profilePhotoSignedUrl}
                 />
               ) : (
@@ -166,6 +167,8 @@ export default async function CaptainProfilePage({
                 <img
                   alt={`${catchStats[0].species} trophy catch`}
                   className="mt-4 aspect-video w-full rounded-md bg-slate-100 object-cover"
+                  decoding="async"
+                  loading="lazy"
                   src={catchStats[0].trophyPhotoSignedUrl}
                 />
               ) : (
@@ -295,6 +298,8 @@ export default async function CaptainProfilePage({
                       <img
                         alt={`${stat.species} trophy catch`}
                         className="aspect-video w-full bg-slate-100 object-cover"
+                        decoding="async"
+                        loading="lazy"
                         src={stat.trophyPhotoSignedUrl}
                       />
                     ) : (
@@ -360,6 +365,8 @@ export default async function CaptainProfilePage({
                       <img
                         alt={vessel.photo_original_filename || vessel.name}
                         className="aspect-video w-full bg-slate-100 object-cover"
+                        decoding="async"
+                        loading="lazy"
                         src={vessel.photoSignedUrl}
                       />
                     ) : (

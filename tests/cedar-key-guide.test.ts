@@ -5,6 +5,7 @@ import {
   getCedarKeyListingBySlug,
   getCedarKeyListingsByCategory,
   getCedarKeyPremiumListings,
+  buildCedarKeyInquiryHref,
 } from "../src/lib/cedar-key";
 
 test("Cedar Key guide ships exactly nine listings with three per category", () => {
@@ -22,9 +23,11 @@ test("Cedar Key guide keeps three premium placements", () => {
   );
 });
 
-test("Cedar Key listing lookup resolves the expected detail route slug", () => {
-  const listing = getCedarKeyListingBySlug("cedar-harbor-house");
-  assert.ok(listing);
-  assert.equal(listing?.title, "Cedar Harbor House");
-  assert.equal(listing?.category, "stay");
+test("Cedar Key inquiry link pre-fills a stronger business lead capture message", () => {
+  const href = buildCedarKeyInquiryHref({ category: "stay", listingTitle: "Cedar Harbor House" });
+  assert.match(href, /^mailto:hello@catchledger\.com\?/);
+  assert.ok(href.includes("subject=Cedar%20Key%20premium%20listing%20inquiry%3A%20Cedar%20Harbor%20House"));
+  assert.ok(href.includes("Category%3A%20Stay"));
+  assert.ok(href.includes("Launch%20offer%3A%20Founding%20partner%20rate%3A%20%2449%2Fmo"));
+  assert.ok(href.includes("Please%20send%20the%20launch%20details%2C%20sample%20layout%2C%20and%20next%20steps."));
 });

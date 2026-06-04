@@ -1,7 +1,15 @@
 import Link from "next/link";
 import type { CedarKeyListing } from "@/lib/cedar-key";
+import { buildCedarKeyInquiryHref, cedarKeyTown } from "@/lib/cedar-key";
+
+const offer = cedarKeyTown.businessOffer;
 
 export function CedarKeyDetailSidebar({ listing }: Readonly<{ listing: CedarKeyListing }>) {
+  const inquiryHref = buildCedarKeyInquiryHref({
+    category: listing.category,
+    listingTitle: listing.title,
+  });
+
   return (
     <aside className="ledger-card rounded-lg p-5">
       <p className="ledger-label text-sm font-bold">Listing details</p>
@@ -23,6 +31,11 @@ export function CedarKeyDetailSidebar({ listing }: Readonly<{ listing: CedarKeyL
         <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">Why it works</p>
         <p className="mt-2 text-sm leading-6 text-[#4f4637]">{listing.businessPitch}</p>
       </div>
+      <div className="mt-6 rounded-md border border-[#cdbf9f] bg-[#f8f3e8] p-4">
+        <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">Business offer</p>
+        <p className="mt-2 text-sm font-bold text-[#18202a]">{offer.price}</p>
+        <p className="mt-2 text-sm leading-6 text-[#4f4637]">{offer.headline}</p>
+      </div>
       <div className="mt-6">
         <p className="text-xs font-black uppercase tracking-[0.08em] text-[#8a641f]">Highlights</p>
         <ul className="mt-3 space-y-2 text-sm leading-6 text-[#4f4637]">
@@ -35,7 +48,10 @@ export function CedarKeyDetailSidebar({ listing }: Readonly<{ listing: CedarKeyL
         </ul>
       </div>
       <div className="mt-6 flex flex-col gap-3">
-        <Link className="btn-primary-ledger inline-flex min-h-12 items-center justify-center rounded-md px-5 text-sm font-black transition" href="/cedar-key/for-businesses">
+        <Link className="btn-primary-ledger inline-flex min-h-12 items-center justify-center rounded-md px-5 text-sm font-black transition" href={inquiryHref}>
+          Claim a launch slot
+        </Link>
+        <Link className="btn-secondary-ledger inline-flex min-h-12 items-center justify-center rounded-md px-5 text-sm font-bold transition" href="/cedar-key/for-businesses">
           Upgrade a Cedar Key business
         </Link>
         <Link className="btn-secondary-ledger inline-flex min-h-12 items-center justify-center rounded-md px-5 text-sm font-bold transition" href="/cedar-key">

@@ -32,6 +32,19 @@ export const cedarKeyTown = {
     "Free cards still look polished enough to build trust.",
     "Every listing routes into a detail page with upgrade messaging.",
   ],
+  businessOffer: {
+    eyebrow: "Launch partner offer",
+    headline: "Turn a Cedar Key listing into a page that can actually sell a stay, meal, or excursion.",
+    price: "Founding partner rate: $49/mo",
+    description:
+      "Premium placements get the strongest visual treatment, a dedicated detail page, and a clear path for visitors to request more information.",
+    includes: [
+      "Priority placement in the public guide and category pages",
+      "A detail page built to convert browsers into inquiries",
+      "A reusable layout that can be cloned to the next town",
+    ],
+    inquiryEmail: "hello@catchledger.com",
+  },
   businessPromise:
     "The same layout can be cloned for another town by swapping the config and listing data.",
   launchChecklist: [

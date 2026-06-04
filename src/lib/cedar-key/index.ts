@@ -28,3 +28,30 @@ export function getCedarKeyCategoryLabel(category: CedarKeyCategory): string {
 export function getCedarKeyCategoryCopy(category: CedarKeyCategory) {
   return cedarKeyTown.categoryCopy[category];
 }
+
+export function buildCedarKeyInquiryHref({
+  category,
+  listingTitle,
+}: Readonly<{
+  category?: CedarKeyCategory;
+  listingTitle?: string;
+}> = {}): string {
+  const subject = listingTitle
+    ? `Cedar Key premium listing inquiry: ${listingTitle}`
+    : "Cedar Key premium listing inquiry";
+
+  const bodyLines = [
+    "Hi CatchLedger team,",
+    "",
+    "I’m interested in a Cedar Key premium listing.",
+    listingTitle ? `Listing: ${listingTitle}` : null,
+    category ? `Category: ${getCedarKeyCategoryLabel(category)}` : null,
+    `Launch offer: ${cedarKeyTown.businessOffer.price}`,
+    "",
+    "Please send the launch details, sample layout, and next steps.",
+    "",
+    "Thanks,",
+  ].filter((line): line is string => line !== null);
+
+  return `mailto:${cedarKeyTown.businessOffer.inquiryEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+}
